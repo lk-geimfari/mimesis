@@ -54,6 +54,12 @@ class TestPath:
         assert path.platform == "freebsd"
         assert path.home().startswith("/")
 
+    def test_emscripten_uses_posix_paths(self):
+        path = Path(platform="emscripten")
+        assert path.platform == "emscripten"
+        assert path.root() == "/"
+        assert path.home() == "/home"
+
 
 class TestSeededPath:
     @pytest.fixture
