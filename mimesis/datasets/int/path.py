@@ -17,4 +17,7 @@ PLATFORMS = {
     "freebsd": {
         "home": "/home/",
     },
+    "emscripten": {
+        "home": "/home/",
+    },
 }

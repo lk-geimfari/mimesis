@@ -102,6 +102,7 @@ Patches and Suggestions
 - Rodrigo Nogueira `(rodrigobnogueira)`_
 - James Du `(DU8866-nice)`_
 - `Tibefox <https://github.com/Tibefox>`_
+- `Boulea7 <https://github.com/Boulea7>`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari

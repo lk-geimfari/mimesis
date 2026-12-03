@@ -28,7 +28,8 @@ class Path(BaseProvider):
     ) -> None:
         """Initialize attributes.
 
-        Supported platforms: 'linux', 'darwin', 'win32', 'win64', 'freebsd'.
+        Supported platforms: 'linux', 'darwin', 'win32', 'win64', 'freebsd',
+        'emscripten'.
 
         :param platform: Required platform type.
         """
