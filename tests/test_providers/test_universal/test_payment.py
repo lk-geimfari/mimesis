@@ -1,3 +1,4 @@
+import hashlib
 import re
 
 import pytest
@@ -27,6 +28,34 @@ class TestPayment:
         pattern = r"^0x([a-zA-Z0-9]{40})$"
         address = payment.ethereum_address()
         assert re.match(pattern, address)
+
+    @staticmethod
+    def _nano_address_is_valid(address):
+        alphabet = "13456789abcdefghijkmnopqrstuwxyz"
+        body = address.removeprefix("nano_")
+        value = 0
+        for char in body:
+            value = value * 32 + alphabet.index(char)
+        raw = value.to_bytes(37, "big")
+        public_key, checksum = raw[:32], raw[32:]
+        expected = hashlib.blake2b(public_key, digest_size=5).digest()[::-1]
+        return checksum == expected
+
+    def test_nano_address_checker(self):
+        # A widely published Nano address; checks the test helper itself.
+        assert self._nano_address_is_valid(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+        )
+        assert not self._nano_address_is_valid(
+            "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4"
+        )
+
+    def test_nano_address(self, payment):
+        pattern = r"^nano_[13][13456789abcdefghijkmnopqrstuwxyz]{59}$"
+        for _ in range(100):
+            address = payment.nano_address()
+            assert re.match(pattern, address)
+            assert self._nano_address_is_valid(address)
 
     def test_cvv(self, payment):
         result = payment.cvv()
@@ -94,6 +123,9 @@ class TestSeededPayment:
 
     def test_ethereum_address(self, p1, p2):
         assert p1.ethereum_address() == p2.ethereum_address()
+
+    def test_nano_address(self, p1, p2):
+        assert p1.nano_address() == p2.nano_address()
 
     def test_cvv(self, p1, p2):
         assert p1.cvv() == p2.cvv()
