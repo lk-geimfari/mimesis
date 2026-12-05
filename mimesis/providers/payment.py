@@ -1,5 +1,6 @@
 """Provides data related to payment."""
 
+import hashlib
 import re
 import string
 import typing as t
@@ -74,6 +75,25 @@ class Payment(BaseProvider):
         bits = self.random.getrandbits(160)
         address = bits.to_bytes(20, byteorder="big")
         return "0x" + address.hex()
+
+    def nano_address(self) -> str:
+        """Generates a random Nano (XNO) address.
+
+        The address is built from a random 32-byte public key, encoded
+        with Nano's base32 alphabet and followed by the Blake2b checksum
+        of the key, so it passes Nano address validation.
+
+        :return: Nano address.
+
+        :Example:
+            nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3
+        """
+        alphabet = "13456789abcdefghijkmnopqrstuwxyz"
+        public_key = self.random.getrandbits(256).to_bytes(32, byteorder="big")
+        checksum = hashlib.blake2b(public_key, digest_size=5).digest()[::-1]
+        value = int.from_bytes(public_key + checksum, byteorder="big")
+        chars = [alphabet[(value >> (5 * i)) & 31] for i in reversed(range(60))]
+        return "nano_" + "".join(chars)
 
     def credit_card_network(self) -> str:
         """Generates a random credit card network.
