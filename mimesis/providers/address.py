@@ -46,12 +46,11 @@ class Address(BaseDataProvider):
         elif _type == "lt":
             direction = "S" if num < 0 else "N"
 
-        num = abs(num)
-        degrees = int(num)
-        part = num - degrees
-        minutes = int(part * 60)
-        seconds = 3600 * part - 60 * minutes
-        seconds = round(seconds, 3)
+        # Round before splitting so 60.000 seconds carries into the next minute.
+        total_milliseconds = round(abs(num) * 3_600_000)
+        total_minutes, milliseconds = divmod(total_milliseconds, 60_000)
+        degrees, minutes = divmod(total_minutes, 60)
+        seconds = milliseconds / 1000
 
         return f"{degrees}º{minutes}'{seconds:.3f}\"{direction}"
 
