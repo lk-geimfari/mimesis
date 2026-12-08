@@ -103,6 +103,7 @@ Patches and Suggestions
 - James Du `(DU8866-nice)`_
 - `Tibefox <https://github.com/Tibefox>`_
 - `Boulea7 <https://github.com/Boulea7>`_
+- `anlonely <https://github.com/anlonely>`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari
