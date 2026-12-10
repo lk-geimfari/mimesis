@@ -103,6 +103,7 @@ Patches and Suggestions
 - James Du `(DU8866-nice)`_
 - `Tibefox <https://github.com/Tibefox>`_
 - `Boulea7 <https://github.com/Boulea7>`_
+- Mradul Singh `(bardrop)`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari
@@ -181,4 +182,5 @@ Patches and Suggestions
 .. _(muayyadalsadi): https://github.com/muayyad-alsadi
 .. _(rodrigobnogueira): https://github.com/rodrigobnogueira
 .. _(DU8866-nice): https://github.com/DU8866-nice
+.. _(bardrop): https://github.com/bardrop
 
