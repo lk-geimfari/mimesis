@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 
 import pytest
 
@@ -55,6 +56,14 @@ class TestPayment:
         assert int(year) >= 16
         assert int(year) <= 25
 
+    def test_expiration_date_default(self, payment):
+        current_year = datetime.now().year % 100
+        result = payment.credit_card_expiration_date()
+
+        year = result.split("/")[1]
+        assert int(year) > current_year
+        assert int(year) <= current_year + 10
+
     def test_cid(self, payment):
         result = payment.cid()
 
@@ -74,6 +83,12 @@ class TestPayment:
         assert "owner" in result
         assert "credit_card" in result
         assert "expiration_date" in result
+
+    def test_credit_card_owner_expiration_date(self, payment):
+        result = payment.credit_card_owner()
+
+        year = result["expiration_date"].split("/")[1]
+        assert int(year) > datetime.now().year % 100
 
     def test_credit_card_network(self, payment):
         result = payment.credit_card_network()
