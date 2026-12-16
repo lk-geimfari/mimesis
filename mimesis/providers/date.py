@@ -316,7 +316,7 @@ class Datetime(BaseDataProvider):
         :param timezone: Set custom timezone (pytz required).
         :return: A datetime object between now and the specified time in the future.
         """
-        now = datetime.now()
+        now = datetime.now(datetime_timezone.utc if timezone else None)
         start_dt = now + timedelta(seconds=1)
         window = timedelta(seconds=seconds) if seconds else timedelta(days=days)
         end_dt = now + window
@@ -327,7 +327,7 @@ class Datetime(BaseDataProvider):
             if not pytz:
                 raise ImportError("Timezone support requires the pytz package")
             tz = pytz.timezone(timezone)
-            result = tz.localize(result)
+            result = result.astimezone(tz)
 
         return result
 
@@ -356,7 +356,7 @@ class Datetime(BaseDataProvider):
         :param timezone: Set custom timezone (pytz required).
         :return: A datetime object between the specified time ago and now.
         """
-        now = datetime.now()
+        now = datetime.now(datetime_timezone.utc if timezone else None)
         window = timedelta(seconds=seconds) if seconds else timedelta(days=days)
         start_dt = now - window
         end_dt = now - timedelta(seconds=1)
@@ -367,7 +367,7 @@ class Datetime(BaseDataProvider):
             if not pytz:
                 raise ImportError("Timezone support requires the pytz package")
             tz = pytz.timezone(timezone)
-            result = tz.localize(result)
+            result = result.astimezone(tz)
 
         return result
 

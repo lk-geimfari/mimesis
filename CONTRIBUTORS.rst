@@ -104,6 +104,7 @@ Patches and Suggestions
 - `Tibefox <https://github.com/Tibefox>`_
 - `Boulea7 <https://github.com/Boulea7>`_
 - Mradul Singh `(bardrop)`_
+- `hemreduru <https://github.com/hemreduru>`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari
