@@ -5,6 +5,8 @@ Version 23.0.0
 
 * The same seed may produce different results than in 22.2.0. Regenerate
   fixtures that depend on exact codes, dates or localized values.
+* Seeded ``Choice`` results with ``unique=True`` no longer depend on
+  ``PYTHONHASHSEED`` and may differ from earlier releases.
 * ``Code.ean()``, ``Code.isbn()`` and ``Code.issn()`` now calculate check digits.
   ISBN-10 and ISSN can end in ``X``. The last character of a custom ISSN mask
   is reserved for the check digit.

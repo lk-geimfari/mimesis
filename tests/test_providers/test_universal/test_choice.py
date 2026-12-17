@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+
 import pytest
 
 from mimesis import Choice
@@ -38,8 +42,28 @@ def test_choice(choice, items, length):
 )
 def test_choice_unique(choice, items):
     result = choice(items=items, length=4, unique=True)
-    assert len(result) == len(set(result))
+    assert len(result) == 4
+    assert set(result) == set(items)
     assert type(result) is type(items)
+
+
+def test_unique_choice_independent_of_hash_seed():
+    code = """
+from mimesis import Choice
+
+for items in (list("abacde"), tuple("abacde"), "abacde"):
+    print(Choice(seed=42)(items, length=4, unique=True))
+"""
+    results = []
+    for seed in ("1", "2", "3"):
+        result = subprocess.run(  # noqa: S603 - fixed script, no user input
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            check=True,
+        )
+        results.append(result.stdout)
+    assert results[0] == results[1] == results[2]
 
 
 @pytest.mark.parametrize(
@@ -81,4 +105,4 @@ def test_choice_negative_length(choice):
 
 def test_choice_insufficient_unique(choice):
     with pytest.raises(ValueError):
-        choice(items=["a", "b"], length=3, unique=True)
+        choice(items=["a", "b", "a"], length=3, unique=True)

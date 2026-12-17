@@ -57,6 +57,10 @@ to the data provider:
     person.full_name()
     # Output: 'Gizem Tekand'
 
+When sampling with ``unique=True``, ``Choice`` keeps the first occurrence of
+each value before drawing the sample. With the same input sequence and
+provider seed, changing ``PYTHONHASHSEED`` does not affect the result.
+
 
 Reseeding
 ---------
