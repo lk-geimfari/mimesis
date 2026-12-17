@@ -3,6 +3,7 @@
 import re
 import string
 import typing as t
+from datetime import datetime
 
 from mimesis.datasets import CREDIT_CARD_NETWORKS
 from mimesis.enums import CardType, Gender
@@ -18,6 +19,9 @@ __all__ = ["Payment"]
 
 class Payment(BaseProvider):
     """Class that provides data related to payments."""
+
+    # The current year as two digits, e.g. 26 for 2026.
+    _CURRENT_YEAR = datetime.now().year % 100
 
     def __init__(self, *args: t.Any, **kwargs: t.Any) -> None:
         """Initialize attributes.
@@ -126,15 +130,22 @@ class Payment(BaseProvider):
         ).groups()
         return " ".join(groups)
 
-    def credit_card_expiration_date(self, minimum: int = 16, maximum: int = 25) -> str:
+    def credit_card_expiration_date(
+        self,
+        minimum: int = _CURRENT_YEAR + 1,
+        maximum: int = _CURRENT_YEAR + 10,
+    ) -> str:
         """Generates a random expiration date for credit card.
+
+        By default, the year is one of the next ten years,
+        so the date is not in the past.
 
         :param minimum: Minimum two-digit year.
         :param maximum: Maximum two-digit year.
         :return: Expiration date of credit card.
 
         :Example:
-            03/19.
+            03/29.
         """
         month = self.random.randint(1, 12)
         year = self.random.randint(minimum, maximum)
