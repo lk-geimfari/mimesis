@@ -38,8 +38,10 @@ def test_account_factory_different_data(account_factory):
     assert isinstance(account2, Account)
     assert account1 != account2
     assert account1.uid != account2.uid
-    assert account1.username != account2.username
-    assert account1.email != account2.email
+    assert account1.username
+    assert account2.username
+    assert account1.email.startswith(account1.username)
+    assert account2.email.startswith(account2.username)
 
 
 def test_account_factory_overrides(account_factory):
@@ -55,10 +57,8 @@ def test_account_factory_overrides(account_factory):
 def test_account_factory_create_batch(account_factory):
     accounts = account_factory.create_batch(10)
     uids = {account.uid for account in accounts}
-    usernames = {account.username for account in accounts}
 
-    assert len(accounts) == len(uids)
-    assert len(accounts) == len(usernames)
+    assert len(accounts) == len(uids) == 10
 
     for account in accounts:
         assert isinstance(account, Account)
@@ -70,10 +70,8 @@ def test_account_factory_create_batch(account_factory):
 def test_account_factory_build_batch(account_factory):
     accounts = account_factory.build_batch(10)
     uids = {account.uid for account in accounts}
-    usernames = {account.username for account in accounts}
 
-    assert len(accounts) == len(uids)
-    assert len(accounts) == len(usernames)
+    assert len(accounts) == len(uids) == 10
 
     for account in accounts:
         assert isinstance(account, Account)

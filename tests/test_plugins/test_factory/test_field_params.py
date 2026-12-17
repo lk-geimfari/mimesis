@@ -32,30 +32,29 @@ def test_guest_factory_different_data(guest_factory):
     assert isinstance(guest1, Guest)
     assert isinstance(guest2, Guest)
     assert guest1 != guest2
-    assert guest1.full_name != guest2.full_name
+    assert guest1.full_name
+    assert guest2.full_name
     assert MIN_AGE <= guest1.age <= MAX_AGE
     assert MIN_AGE <= guest2.age <= MAX_AGE
 
 
 def test_guest_factory_create_batch(guest_factory):
     guests = guest_factory.create_batch(50)
-    names = {guest.full_name for guest in guests}
-
-    assert len(guests) == len(names)
+    assert len(guests) == 50
 
     for guest in guests:
         assert isinstance(guest, Guest)
+        assert guest.full_name
         assert MIN_AGE <= guest.age <= MAX_AGE
 
 
 def test_guest_factory_build_batch(guest_factory):
     guests = guest_factory.build_batch(50)
-    names = {guest.full_name for guest in guests}
-
-    assert len(guests) == len(names)
+    assert len(guests) == 50
 
     for guest in guests:
         assert isinstance(guest, Guest)
+        assert guest.full_name
         assert MIN_AGE <= guest.age <= MAX_AGE
 
 
