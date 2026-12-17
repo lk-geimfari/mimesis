@@ -1,3 +1,29 @@
+Version 23.0.0
+--------------
+
+**Compatibility**
+
+* The same seed may produce different results than in 22.2.0. Regenerate
+  fixtures that depend on exact codes, dates or localized values.
+* ``Code.ean()``, ``Code.isbn()`` and ``Code.issn()`` now calculate check digits.
+  ISBN-10 and ISSN can end in ``X``. The last character of a custom ISSN mask
+  is reserved for the check digit.
+* ``Code.isbn()`` now generates 10 or 13 characters excluding hyphens for
+  every locale. ISBN-13 uses the ``978`` prefix.
+* ``Payment.credit_card_expiration_date()`` now defaults to the next ten years.
+
+**Fixes and improvements**
+
+* Cache JSON datasets and initialize providers lazily in ``Generic``.
+  Each call to ``Text.alphabet()`` returns an independent list.
+* Resolve field aliases before looking up custom handlers.
+* Convert timezone-aware timestamps to UTC for RFC 3339 output and keep
+  ``past_datetime()`` and ``future_datetime()`` within the requested time window.
+* Use the actual number of days in each month in ``Development.calver()``.
+* Correct localized names, phone number formats and mixed-script typos.
+* Add support for Python 3.15 and for Emscripten in the ``Path`` provider.
+* Reduce the size of the source distribution.
+
 Version 21.0.0
 --------------
 
