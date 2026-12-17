@@ -153,6 +153,13 @@ class TestGeneric:
         for p in providers:
             assert not p.startswith("_")
 
+    def test_dir_after_lazy_initialization(self):
+        generic = Generic()
+        providers = dir(generic)
+        generic.code.isbn()
+        generic.person.full_name()
+        assert dir(generic) == providers
+
     def test_getattr_non_callable_raises(self, generic):
         generic._not_a_provider = "literal"
         with pytest.raises(AttributeError):

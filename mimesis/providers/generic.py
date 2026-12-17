@@ -64,18 +64,13 @@ class Generic(BaseProvider):
 
         :return: List of attributes.
         """
-        attributes = []
-        # Instance attributes of BaseProvider plus ``locale``: not providers.
-        exclude = {"random", "seed", "locale"}
-
-        for attr in self.__dict__:
-            if attr not in exclude:
-                if attr.startswith("_"):
-                    attribute = attr.replace("_", "", 1)
-                    attributes.append(attribute)
-                else:
-                    attributes.append(attr)
-        return attributes
+        return sorted(
+            {
+                attr.removeprefix("_")
+                for attr in self.__dict__
+                if attr not in {"random", "seed", "locale"}
+            }
+        )
 
     def reseed(self, seed: Seed = MissingSeed) -> None:
         """Reseed the internal random generator.
