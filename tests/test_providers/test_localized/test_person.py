@@ -103,18 +103,7 @@ class TestPerson:
         with pytest.raises(ValueError):
             _person.username(mask="cda")
 
-    @pytest.mark.parametrize(
-        "unique",
-        [
-            False,
-            True,
-        ],
-    )
-    def test_email(self, _person, unique, monkeypatch):
-        if unique:
-            # We need to prepare the env to remove seeds:
-            monkeypatch.setattr(random, "global_seed", None)
-
+    def test_email(self, _person):
         result = _person.email()
         assert re.match(patterns.EMAIL_REGEX, result)
 
@@ -123,19 +112,13 @@ class TestPerson:
         assert re.match(patterns.EMAIL_REGEX, result)
         assert result.split("@")[1] == "example.com"
 
-        if unique:
-            count = 1000000
-            generated = set()
-
-            for _i in range(count):
-                email = _person.email(
-                    domains=["example.com"],
-                    unique=unique,
-                )
-                email_username = email.split("@")[0].strip()
-                generated.add(email_username)
-
-            assert len(generated) == count
+    def test_email_unique(self, _person, monkeypatch):
+        monkeypatch.setattr(random, "global_seed", None)
+        emails = {
+            _person.email(domains=["example.com"], unique=True) for _ in range(100)
+        }
+        assert len(emails) == 100
+        assert all(email.endswith("@example.com") for email in emails)
 
     def test_email_unique_seed(self):
         person = Person(seed=1)

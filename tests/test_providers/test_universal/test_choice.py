@@ -79,8 +79,7 @@ def test_choice_one_element(choice, items):
     assert isinstance(result, str)
 
 
-@pytest.mark.parametrize("n", range(5))
-def test_choice_seed(n):
+def test_choice_seed():
     choice = Choice(seed=0xF1)
     items = ["a", "b", "c", "d", "e", "f", "g"]
 

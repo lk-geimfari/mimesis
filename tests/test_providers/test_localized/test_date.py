@@ -157,6 +157,18 @@ class TestDatetime:
         default = dt.formatted_time()
         assert isinstance(default, str)
 
+    def test_formatted_time_custom_format(self, _datetime, monkeypatch):
+        monkeypatch.setattr(_datetime, "time", lambda: datetime.time(9, 7, 5))
+        assert _datetime.formatted_time(fmt="%H-%M") == "09-07"
+
+    def test_calendar_data(self, dt):
+        for key, size in (("day", 7), ("month", 12)):
+            for form in ("name", "abbr"):
+                names = dt._dataset[key][form]
+                assert isinstance(names, list)
+                assert len(names) == size
+                assert all(isinstance(name, str) and name.strip() for name in names)
+
     def test_day_of_week(self, dt):
         result = dt.day_of_week()
         assert result in dt._dataset["day"]["name"]
@@ -165,11 +177,8 @@ class TestDatetime:
         assert result_abbr in dt._dataset["day"]["abbr"]
 
     def test_month(self, dt):
-        result = dt.month()
-        assert result is not None
-
-        result_abbr = dt.month(abbr=True)
-        assert isinstance(result_abbr, str)
+        assert dt.month() in dt._dataset["month"]["name"]
+        assert dt.month(abbr=True) in dt._dataset["month"]["abbr"]
 
     def test_periodicity(self, dt):
         result = dt.periodicity()
@@ -290,15 +299,12 @@ class TestDatetime:
         dt_without_fmt = _datetime.formatted_date(fmt=None, start=start, end=end)
         assert dt_without_fmt
 
-    @pytest.mark.parametrize(
-        "fmt",
-        [
-            None,
-        ],
-    )
-    def test_formatted_datetime_without_fmt(self, dt, fmt):
-        dt_str = dt.formatted_date(fmt=fmt, start=2010, end=2030)
-        assert isinstance(dt_str, str)
+    def test_formatted_datetime_without_fmt(self, dt, monkeypatch):
+        value = datetime.datetime(2020, 3, 5, 9, 7, 5)
+        monkeypatch.setattr(dt, "datetime", lambda: value)
+        formats = dt._dataset["formats"]
+        expected = value.strftime(f"{formats['date']} {formats['time']}")
+        assert dt.formatted_datetime(fmt=None) == expected
 
     def test_week_date(self, _datetime):
         result = _datetime.week_date(start=2017, end=_datetime._CURRENT_YEAR)

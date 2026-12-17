@@ -162,6 +162,13 @@ class TestBasicGeneration:
             assert item["status"] in statuses
             assert item["rarity"] in rarities
 
+    @pytest.mark.parametrize("weights, expected", [([0, 1], "b"), ([1, 0], "a")])
+    def test_weighted_choice_respects_zero_weight(
+        self, sb: SchemaBuilder, weights: list[int], expected: str
+    ) -> None:
+        sb.schema("rows", {"value": sb.weighted_choice(["a", "b"], weights)})
+        assert sb.create(rows=1)["rows"] == [{"value": expected}]
+
     def test_choice_resolves_nested_lazy_values(self, sb: SchemaBuilder) -> None:
         sb.schema(
             "rows",
@@ -240,6 +247,22 @@ class TestBasicGeneration:
 
 
 class TestForeignKeys:
+    @pytest.mark.parametrize("weighted", [False, True])
+    @pytest.mark.parametrize("whole_record", [False, True])
+    def test_choice_dependencies(
+        self, sb: SchemaBuilder, weighted: bool, whole_record: bool
+    ) -> None:
+        users = sb.schema("users", {"id": 7})
+        ref = sb.ref(users) if whole_record else sb.ref(users).id
+        author = sb.weighted_choice([ref], [1]) if weighted else sb.choice([ref])
+        sb.schema("posts", {"author": author})
+
+        expected = [{"author": {"id": 7} if whole_record else 7}]
+        assert sb.create(users=1, posts=1)["posts"] == expected
+        assert sb.create(posts=1, users=1)["posts"] == expected
+        with pytest.raises(ValueError, match="required by 'posts'"):
+            sb.create(posts=1)
+
     def test_field_ref(self, sb: SchemaBuilder) -> None:
         users = sb.schema("users", {"id": sb.f("increment")})
         ref = sb.ref(users).id

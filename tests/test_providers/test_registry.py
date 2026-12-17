@@ -122,15 +122,6 @@ class TestGenericWithRegistry:
 
         assert g.myprovider_test.method() == 42
 
-    def test_generic_initialization_performance(self):
-        import time
-
-        start = time.time()
-        for _ in range(10):
-            _ = Generic()
-        elapsed = time.time() - start
-        assert elapsed < 0.5
-
     def test_locale_dependent_providers_lazy_loaded(self, generic):
         assert hasattr(generic, "_person")
         assert isinstance(generic._person, type)

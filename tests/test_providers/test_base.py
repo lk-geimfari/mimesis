@@ -93,6 +93,9 @@ class TestBase:
         [
             (Locale.EN, "New York"),
             (Locale.EN_GB, "Aberystwyth"),
+            (Locale.DE_AT, "Wien"),
+            (Locale.DE_CH, "Zürich"),
+            (Locale.PT_BR, "São Paulo"),
             (Locale.RU, "Москва"),
         ],
     )

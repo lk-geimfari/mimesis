@@ -1,12 +1,12 @@
 import pytest
 
 from mimesis.enums import Gender
-from mimesis.random import random as _random
+from mimesis.random import Random
 
 
 @pytest.fixture
 def random():
-    return _random
+    return Random(42)
 
 
 @pytest.mark.parametrize(
@@ -101,19 +101,11 @@ def test_get_random_item(random):
     assert result_1 == result_2
 
 
-def test_weighted_choice(random):
-    result = [
-        random.weighted_choice(
-            choices={
-                Gender.MALE: 0.1,
-                Gender.FEMALE: 0.9,
-            },
-        )
-        for _ in range(100)
-    ]
-
-    assert result.count(Gender.MALE) < 20
-    assert result.count(Gender.FEMALE) > 80
+@pytest.mark.parametrize("draw, expected", [(0.09, Gender.MALE), (0.11, Gender.FEMALE)])
+def test_weighted_choice(random, monkeypatch, draw, expected):
+    monkeypatch.setattr(random, "random", lambda: draw)
+    choices = {Gender.MALE: 0.1, Gender.FEMALE: 0.9}
+    assert random.weighted_choice(choices) == expected
 
 
 def test_weighted_choice_with_empty_dict(random):

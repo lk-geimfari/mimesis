@@ -8,6 +8,16 @@ from .. import patterns
 
 
 class TestFood:
+    def test_update_dataset_is_local_to_instance(self):
+        first, second = Food(), Food()
+        original = second._dataset["fruits"].copy()
+
+        first.update_dataset({"fruits": ["custom fruit"]})
+
+        assert first.fruit() == "custom fruit"
+        assert second._dataset["fruits"] == original
+        assert Food()._dataset["fruits"] == original
+
     def test_str(self, food):
         assert re.match(patterns.DATA_PROVIDER_STR_REGEX, str(food))
 

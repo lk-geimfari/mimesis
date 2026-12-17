@@ -305,17 +305,41 @@ def test_schema_iterator_protocol(schema):
     _assert_schema_iteration(schema, schema)
 
 
+@pytest.mark.parametrize("generate", [Schema.create, list])
+def test_schema_skips_none_within_iteration_limit(generate):
+    rows = iter([None, {"id": 1}, None, {"id": 2}, {"id": 3}])
+    schema = Schema(rows.__next__, iterations=4)
+    schema.map(lambda row, ctx: {**row, "index": ctx.index})
+
+    assert generate(schema) == [{"id": 1, "index": 1}, {"id": 2, "index": 3}]
+    assert next(rows) == {"id": 3}
+
+
+def test_schema_to_csv_all_rows_skipped(tmp_path: "Path"):
+    file = tmp_path / "empty.csv"
+    rows = iter([None, None])
+    Schema(rows.__next__, iterations=2).to_csv(str(file))
+    assert file.read_bytes() == b""
+
+
 def test_schema_to_csv(tmp_path: "Path", schema: Schema):
     file = tmp_path / "test.csv"
     schema.to_csv(str(file))
 
-    dict_reader = csv.DictReader(file.read_text("UTF-8").splitlines())
+    with file.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == schema.iterations
+    for row in rows:
+        assert row["id"] and row["timestamp"]
 
-    assert len(list(dict_reader)) == schema.iterations
-    assert isinstance(dict_reader, csv.DictReader)
 
-    for row in dict_reader:
-        assert "id" in row and "timestamp" in row
+def test_schema_to_csv_special_characters(tmp_path: "Path"):
+    file = tmp_path / "quoted.csv"
+    row = {"id": "1", "name": 'Jo, "Юлия"\nSmith'}
+    Schema(lambda: row, iterations=1).to_csv(str(file))
+
+    with file.open(encoding="utf-8", newline="") as stream:
+        assert list(csv.DictReader(stream)) == [row]
 
 
 def test_schema_to_json(tmp_path: "Path", schema: Schema):

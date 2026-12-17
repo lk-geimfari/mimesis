@@ -63,7 +63,7 @@ class TestAddress:
         assert latitude >= -90
 
         longitude = result["longitude"]
-        assert isinstance(latitude, float)
+        assert isinstance(longitude, float)
         assert longitude <= 180
         assert longitude >= -180
 

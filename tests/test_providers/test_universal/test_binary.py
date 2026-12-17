@@ -1,5 +1,3 @@
-import tempfile
-
 import pytest
 
 from mimesis.enums import (
@@ -18,24 +16,29 @@ class TestBinaryFile:
         return BinaryFile()
 
     @pytest.mark.parametrize(
-        "method_name, extensions",
+        "method_name, extension, signature",
         [
-            ("video", (VideoFile.MP4, VideoFile.MOV)),
-            ("audio", (AudioFile.MP3, AudioFile.AAC)),
-            ("image", (ImageFile.PNG, ImageFile.JPG, ImageFile.GIF)),
-            ("document", (DocumentFile.DOCX, DocumentFile.XLSX, DocumentFile.PDF)),
-            ("compressed", (CompressedFile.ZIP, CompressedFile.GZIP)),
+            ("video", VideoFile.MP4, b"ftypisom"),
+            ("video", VideoFile.MOV, b"ftypqt  "),
+            ("audio", AudioFile.MP3, b"ID3"),
+            ("audio", AudioFile.AAC, b"\xff\xf1"),
+            ("image", ImageFile.PNG, b"\x89PNG\r\n\x1a\n"),
+            ("image", ImageFile.JPG, b"\xff\xd8\xff"),
+            ("image", ImageFile.GIF, b"GIF8"),
+            ("document", DocumentFile.DOCX, b"PK\x03\x04"),
+            ("document", DocumentFile.XLSX, b"PK\x03\x04"),
+            ("document", DocumentFile.PPTX, b"PK\x03\x04"),
+            ("document", DocumentFile.PDF, b"%PDF-"),
+            ("compressed", CompressedFile.ZIP, b"PK\x03\x04"),
+            ("compressed", CompressedFile.GZIP, b"\x1f\x8b"),
         ],
     )
-    def test_all_methods(self, binary, method_name, extensions):
+    def test_all_methods(self, binary, method_name, extension, signature):
         method = getattr(binary, method_name)
         with pytest.raises(TypeError):
-            for extension in extensions:
-                method(extension)
+            method(extension)
 
-        for extension in extensions:
-            content = method(file_type=extension)
-            assert isinstance(content, bytes)
-
-            with tempfile.TemporaryFile() as f:
-                f.write(content)
+        content = method(file_type=extension)
+        assert isinstance(content, bytes)
+        offset = 4 if method_name == "video" else 0
+        assert content.startswith(signature, offset)

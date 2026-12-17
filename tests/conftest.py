@@ -12,7 +12,7 @@ platform = ["win32", "linux", "darwin"]
 def get_locales():
     if os.getenv("MIMESIS_TESTS_ONLY_EN"):
         return [Locale.EN]
-    return Locale.values()
+    return list(dict.fromkeys(Locale.values()))
 
 
 @pytest.fixture(params=get_locales())

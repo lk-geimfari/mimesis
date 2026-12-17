@@ -44,8 +44,24 @@ class TestPayment:
     )
     def test_credit_card_number(self, payment, card_type):
         result = payment.credit_card_number(card_type=card_type)
-        assert re.match(patterns.CREDIT_CARD_REGEX, result)
+        assert re.fullmatch(patterns.CREDIT_CARD_REGEX, result)
+        number = result.replace(" ", "")
+        if card_type == CardType.AMERICAN_EXPRESS:
+            assert len(number) == 15
+            assert number.startswith(("34", "37"))
+        else:
+            assert len(number) == 16
+            if card_type == CardType.VISA:
+                assert number.startswith("4")
+            else:
+                prefix = int(number[:4])
+                assert 2221 <= prefix <= 2720 or 5100 <= prefix <= 5599
 
+        digits = [int(digit) for digit in reversed(number)]
+        doubled = sum(sum(divmod(2 * digit, 10)) for digit in digits[1::2])
+        assert (sum(digits[::2]) + doubled) % 10 == 0
+
+    def test_credit_card_number_invalid_type(self, payment):
         with pytest.raises(NonEnumerableError):
             payment.credit_card_number(card_type="nil")
 
