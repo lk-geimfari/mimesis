@@ -61,11 +61,12 @@ class Code(BaseProvider):
         :raises NonEnumerableError: if code is not enum ISBNFormat.
         """
         fmt_value = self.validate_enum(item=fmt, enum=ISBNFormat)
-        mask = ISBN_MASKS[fmt_value].format(ISBN_GROUPS[locale.value])
+        group = ISBN_GROUPS[locale.value]
+        # Reserve three of the nine payload digits for the publication number.
+        registrant = "#" * (6 - len(group))
+        mask = ISBN_MASKS[fmt_value].format(group, registrant)
         payload = self.random.generate_string_by_mask(mask[:-1])
-        # The mask may contain separators for readability, but a check digit is
-        # computed over the digits alone.
-        digits = "".join(char for char in payload if char.isdigit())
+        digits = payload.replace("-", "")
         if fmt_value == ISBNFormat.ISBN13.value:
             return payload + gs1_checksum(digits)
         return payload + mod11_checksum(digits)

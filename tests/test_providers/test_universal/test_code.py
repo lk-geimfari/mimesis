@@ -3,7 +3,7 @@ import re
 import pytest
 
 from mimesis import Code
-from mimesis.datasets import LOCALE_CODES
+from mimesis.datasets import ISBN_GROUPS, LOCALE_CODES
 from mimesis.enums import EANFormat, ISBNFormat
 from mimesis.exceptions import NonEnumerableError
 from mimesis.locales import Locale
@@ -81,15 +81,6 @@ class TestCode:
             for _ in range(50):
                 assert _has_gs1_check_digit(code.ean(fmt=fmt))
 
-    @pytest.mark.parametrize("fmt", [ISBNFormat.ISBN10, ISBNFormat.ISBN13])
-    def test_isbn_check_digit(self, code, fmt):
-        for _ in range(50):
-            result = code.isbn(fmt=fmt, locale=Locale.EN).replace("-", "")
-            if fmt == ISBNFormat.ISBN13:
-                assert _has_gs1_check_digit(result)
-            else:
-                assert _has_mod11_check_digit(result)
-
     def test_locale_code(self, code):
         result = code.locale_code()
         assert result in LOCALE_CODES
@@ -107,8 +98,15 @@ class TestCode:
     )
     def test_isbn(self, code, fmt, length, locale):
         result = code.isbn(fmt=fmt, locale=locale)
-        assert result is not None
-        assert len(result) >= length
+        digits = result.replace("-", "")
+        assert len(digits) == length
+        group = ISBN_GROUPS[locale.value]
+        if fmt == ISBNFormat.ISBN13:
+            assert result.startswith(f"978-{group}-")
+            assert _has_gs1_check_digit(digits)
+        else:
+            assert result.startswith(f"{group}-")
+            assert _has_mod11_check_digit(digits)
 
     def test_isbn_non_enum(self, code):
         with pytest.raises(NonEnumerableError):
