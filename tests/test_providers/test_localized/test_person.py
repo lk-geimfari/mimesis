@@ -7,6 +7,7 @@ from mimesis import Person, random
 from mimesis.datasets import BLOOD_GROUPS, GENDER_CODES, GENDER_SYMBOLS
 from mimesis.enums import Gender, TitleType
 from mimesis.exceptions import NonEnumerableError
+from mimesis.locales import Locale
 
 from .. import patterns
 
@@ -227,6 +228,12 @@ class TestPerson:
         assert "-" in result_default or "(" in result_default, (
             f"Default should have separators: {result_default}"
         )
+
+    def test_telephone_ar_ae(self):
+        person = Person(Locale.AR_AE)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
     @pytest.mark.parametrize(
         "gender",
