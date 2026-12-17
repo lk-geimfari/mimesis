@@ -17,6 +17,9 @@ Version 23.0.0
 * Cache JSON datasets and initialize providers lazily in ``Generic``.
   Each call to ``Text.alphabet()`` returns an independent list.
 * Resolve field aliases before looking up custom handlers.
+* Fix DMS formatting in ``Address.latitude()``, ``Address.longitude()`` and
+  ``Address.coordinates()`` so rounded seconds carry into the next minute
+  or degree instead of displaying ``60.000``.
 * Convert timezone-aware timestamps to UTC for RFC 3339 output and keep
   ``past_datetime()`` and ``future_datetime()`` within the requested time window.
 * Use the actual number of days in each month in ``Development.calver()``.
