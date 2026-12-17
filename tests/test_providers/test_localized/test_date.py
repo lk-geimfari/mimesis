@@ -312,10 +312,10 @@ class TestDatetime:
         ],
     )
     def test_future_datetime(self, _datetime, days, timezone):
-        now = datetime.datetime.now()
+        now = datetime.datetime.now(datetime.timezone.utc if timezone else None)
         result = _datetime.future_datetime(days=days, timezone=timezone)
         assert isinstance(result, datetime.datetime)
-        assert result.replace(tzinfo=None) > now
+        assert result > now
         if timezone:
             assert result.tzinfo is not None
         else:
@@ -337,14 +337,24 @@ class TestDatetime:
         ],
     )
     def test_past_datetime(self, _datetime, days, timezone):
-        now = datetime.datetime.now()
+        now = datetime.datetime.now(datetime.timezone.utc if timezone else None)
         result = _datetime.past_datetime(days=days, timezone=timezone)
         assert isinstance(result, datetime.datetime)
-        assert result.replace(tzinfo=None) < now
+        assert result < now
         if timezone:
             assert result.tzinfo is not None
         else:
             assert result.tzinfo is None
+
+    def test_datetime_timezone_window(self, _datetime):
+        before = datetime.datetime.now(datetime.timezone.utc)
+        future = _datetime.future_datetime(seconds=1, timezone="Asia/Tokyo")
+        past = _datetime.past_datetime(seconds=1, timezone="Pacific/Honolulu")
+        after = datetime.datetime.now(datetime.timezone.utc)
+
+        second = datetime.timedelta(seconds=1)
+        assert before <= future - second <= after
+        assert before <= past + second <= after
 
     def test_future_datetime_no_pytz(self, _datetime, mocker):
         mocker.patch("mimesis.providers.date.pytz", None)
