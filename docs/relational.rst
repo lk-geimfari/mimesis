@@ -166,6 +166,11 @@ foreign-key references. You can pass counts in any order:
     data = sb.create(api_keys=10, projects=5, users=3)
     # users → projects → api_keys
 
+When several schemas can be generated first, the builder visits them in
+declaration order. This keeps seeded data reproducible across processes and
+keyword argument orders. Seeded results can differ from older versions that
+visited dependencies in an unspecified order.
+
 Lifecycle Helpers
 -----------------
 

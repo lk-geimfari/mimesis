@@ -331,6 +331,21 @@ class TestForeignKeys:
         assert all(c["user_id"] in user_ids for c in data["comments"])
         assert all(c["post_id"] in post_ids for c in data["comments"])
 
+    def test_seeded_sibling_dependencies_ignore_count_order(self) -> None:
+        def build(**counts: int) -> dict:
+            sb = SchemaBuilder(seed=42)
+            users = sb.schema("users", {"id": sb.f("increment")})
+            groups = sb.schema("groups", {"id": sb.f("increment")})
+            sb.schema(
+                "links",
+                {"user_id": sb.ref(users).id, "group_id": sb.ref(groups).id},
+            )
+            return sb.create(**counts)
+
+        expected = build(users=3, groups=5, links=12)
+        assert build(groups=5, users=3, links=12) == expected
+        assert build(links=12, groups=5, users=3) == expected
+
     def test_multi_level_fk_chain(self, sb: SchemaBuilder) -> None:
         users = sb.schema(
             "users",
