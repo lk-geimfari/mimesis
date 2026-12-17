@@ -189,6 +189,11 @@ Next, we need to define a schema:
 Finally, create a :class:`~mimesis.schema.Schema` instance
 and generate data using the :meth:`~mimesis.schema.Schema.create` method.
 
+The ``iterations`` parameter sets how many times the schema callable runs.
+If it returns ``None``, both ``create()`` and iteration skip that row without
+retrying. The next row keeps its original iteration index. If every row is
+skipped, ``to_csv()`` writes an empty file.
+
 Here's the complete example:
 
 .. code:: python

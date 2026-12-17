@@ -204,6 +204,9 @@ class SchemaBuilder:
             deps.add(obj._schema_name)
         elif isinstance(obj, NestedSchema):
             deps.update(self._extract_dependencies(obj._definition))
+        elif isinstance(obj, (LazyChoice, LazyWeightedChoice)):
+            for item in obj._items:
+                deps.update(self._extract_dependencies(item))
         elif isinstance(obj, dict):
             for value in obj.values():
                 deps.update(self._extract_dependencies(value))

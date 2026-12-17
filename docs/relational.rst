@@ -73,6 +73,9 @@ You can also pick from fixed or weighted lists without a provider method:
     sb.choice(["active", "archived", "draft"])
     sb.weighted_choice(["common", "rare"], [0.9, 0.1])
 
+If any option references another schema, include that schema in ``create()``.
+The builder resolves dependencies across all options before making a choice.
+
 Key Functions with ``f()``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

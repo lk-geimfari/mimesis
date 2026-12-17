@@ -454,7 +454,8 @@ class Schema:
         """Initialize schema.
 
         :param schema: A schema (must be a callable object).
-        :param iterations: Number of iterations.
+        :param iterations: Number of calls to the schema. A return value of
+            ``None`` skips the row and still counts as an iteration.
         :param seed: Seed for random generator.
         """
         if iterations < 1:
@@ -516,6 +517,8 @@ class Schema:
         """
         data = self.create()
         with Path(file_path).open("w", encoding="utf-8", newline="") as fp:
+            if not data:
+                return
             fieldnames = list(data[0])
             dict_writer = csv.DictWriter(fp, fieldnames, **kwargs)
             dict_writer.writeheader()
@@ -568,17 +571,11 @@ class Schema:
 
         :return: List of filled schemas.
         """
-        index = 0
         results: list[JSON] = []
-
-        while len(results) < self.iterations:
+        for index in range(self.iterations):
             result = self._create_item(index)
-
             if result is not None:
                 results.append(result)
-
-            index += 1
-
         return results
 
     def iterator(self) -> Iterator[JSON]:
