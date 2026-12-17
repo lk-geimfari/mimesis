@@ -57,6 +57,12 @@ class TestText:
         assert result is not None
         assert isinstance(result, list)
 
+    def test_alphabet_is_independent(self, _text):
+        alphabet = _text.alphabet()
+        assert alphabet is not Text().alphabet()
+        alphabet.clear()
+        assert _text.alphabet()
+
     def test_sentence(self, text):
         result = text.sentence().strip()
         assert result in text._dataset["text"]

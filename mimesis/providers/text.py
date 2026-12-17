@@ -31,7 +31,7 @@ class Text(BaseDataProvider):
         case = "uppercase" if not lower_case else "lowercase"
 
         alpha: list[str] = self._extract(["alphabet", case])
-        return alpha
+        return alpha.copy()
 
     def level(self) -> str:
         """Generates a word that indicates a level of something.
