@@ -53,3 +53,16 @@ def test_dataset_words_do_not_mix_lookalike_scripts(path: Path) -> None:
         }
     )
     assert mixed == []
+
+
+# ar-jo spelled March with a hamza instead of a madda and July as the word
+# for "dates"; CLDR ar-JO and the ar dataset use the Levantine month names.
+# The other abbr entries are digit forms (Kanun 2 etc.), hence the indexes.
+@pytest.mark.parametrize("key", ["name", "abbr"])
+@pytest.mark.parametrize("index", [2, 6])
+def test_ar_jo_march_and_july_match_ar(key: str, index: int) -> None:
+    def month(locale: str) -> str:
+        path = DATASETS_DIR / locale / "datetime.json"
+        return json.loads(path.read_text(encoding="utf-8"))["month"][key][index]
+
+    assert month("ar-jo") == month("ar")
