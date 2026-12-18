@@ -39,15 +39,15 @@ test databases, mock API responses, and create JSON or XML fixtures.
 
 ## Key features
 
-- **Localization** — Generate data for [48 locales](https://mimesis.name/master/locales.html).
-- **Data providers** — Generate names, addresses, dates, phone numbers, financial data, and more.
-- **Ease of use** — Access multiple providers through a single [`Generic`](https://mimesis.name/master/providers.html#generic-provider) instance.
-- **Reproducibility** — Set a [seed](https://mimesis.name/master/random_and_seed.html) to repeat a sequence of values.
-- **Structured data** — Define records with [`Field`, `Fieldset`, and `Schema`](https://mimesis.name/master/schema.html).
-- **Relational data** — Link records with foreign keys or nest documents using [`SchemaBuilder`](https://mimesis.name/master/relational.html).
-- **Extensibility** — Add [custom providers](https://mimesis.name/master/providers.html#custom-providers) and [custom field handlers](https://mimesis.name/master/schema.html#custom-field-handlers).
-- **Editor support** — Type annotations enable autocompletion and static type checking.
-- **Performance** — Mimesis was about 24× faster than Faker overall in the [project benchmarks](https://mimesis.name/master/benchmarks.html).
+- **Localization**: Generate data for [48 locales](https://mimesis.name/master/locales.html).
+- **Data providers**: Generate names, addresses, dates, phone numbers, financial data, and more.
+- **Ease of use**: Access multiple providers through a single [`Generic`](https://mimesis.name/master/providers.html#generic-provider) instance.
+- **Reproducibility**: Set a [seed](https://mimesis.name/master/random_and_seed.html) to repeat a sequence of values.
+- **Structured data**: Define records with [`Field`, `Fieldset`, and `Schema`](https://mimesis.name/master/schema.html).
+- **Relational data**: Link records with foreign keys or nest documents using [`SchemaBuilder`](https://mimesis.name/master/relational.html).
+- **Extensibility**: Add [custom providers](https://mimesis.name/master/providers.html#custom-providers) and [custom field handlers](https://mimesis.name/master/schema.html#custom-field-handlers).
+- **Editor support**: Type annotations enable autocompletion and static type checking.
+- **Performance**: Mimesis was about 24× faster than Faker overall in the [project benchmarks](https://mimesis.name/master/benchmarks.html).
 
 ## Installation
 
