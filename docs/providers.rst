@@ -3,25 +3,22 @@
 Data Providers
 ==============
 
-Mimesis supports over twenty different data providers,
-which can produce data related to food, people, computer hardware,
-transportation, addresses, and more.
-
-See :ref:`api-reference` for more info.
+Mimesis provides generators for personal details, addresses, food,
+computer hardware, transportation, and more.
 
 .. warning::
-    Data providers are **heavy objects**, since each instance of a provider keeps in memory all
-    the data from the provider's JSON file, so you **should not** construct too many providers.
+    Reuse provider instances when generating many values. Localized providers
+    load data from JSON files. Mimesis caches the parsed files, but creating
+    many instances can still increase memory usage.
 
-    You can read more about the heaviness of providers in `this issue <https://github.com/lk-geimfari/mimesis/issues/968>`_.
+    See `issue #968 <https://github.com/lk-geimfari/mimesis/issues/968>`_
+    for background on memory usage.
 
 Types of Providers
 ------------------
 
-There are two types of providers:
-
-- Locale-dependent providers (These providers offer data that is specific to a particular locale/country).
-- Locale-independent providers (These providers offer data that is universal and applicable to all countries).
+- **Locale-dependent providers** (localized providers) generate data for a specific locale.
+- **Locale-independent providers** (universal providers) work without a locale.
 
 Here is an example of a locale-dependent provider:
 
@@ -35,10 +32,9 @@ Here is an example of a locale-dependent provider:
     person.name()
     # Output: 'John'
 
-If you don't specify a locale for a locale-dependent provider,
-the default locale (i.e. **Locale.EN**) will be used.
+If you omit the locale, a locale-dependent provider uses ``Locale.EN``.
 
-Locale-independent providers do not require a locale to be specified:
+Locale-independent providers such as :class:`~mimesis.Code` take no locale argument.
 
 .. code-block:: python
 
@@ -49,7 +45,7 @@ Locale-independent providers do not require a locale to be specified:
     code.imei()
     # Output: '353918052107063'
 
-Moreover, locale-independent providers raise an exception if you try to specify a locale:
+Passing a locale to one of these providers raises a ``TypeError``.
 
 .. code-block:: python
 
@@ -60,17 +56,14 @@ Moreover, locale-independent providers raise an exception if you try to specify 
     # TypeError: BaseProvider.__init__() got an unexpected keyword argument 'locale'
 
 
-See :ref:`api-reference` to see which providers are locale-dependent and which are not.
+The :ref:`api-reference` groups providers by type.
 
 Generic Provider
 ----------------
 
-If you only require generating data for a specific locale, you may opt to
-use the :class:`~mimesis.Generic()` provider. It provides access to all the
-other Mimesis providers through a single object, allowing you to generate
-a wide range of data types for the same locale.
-
-Let's take a look at an example:
+Use :class:`~mimesis.Generic` to access multiple providers through one
+object. In this example, the date and food providers use the Spanish
+locale, while the code provider works independently of the locale.
 
 .. code-block:: python
 
@@ -88,8 +81,7 @@ Let's take a look at an example:
     # Output: 'Limón'
 
 
-When using :class:`~mimesis.Generic()`, Mimesis automatically detects which provider depends
-on the locale and which does not, so you don't have to worry about it.
+Each provider is created the first time you access it.
 
 Custom Providers
 ----------------
@@ -103,43 +95,43 @@ Requirements
 ~~~~~~~~~~~~
 
 1. Inherit from :class:`~mimesis.providers.base.BaseProvider`.
-2. Define a nested ``Meta`` class with at least ``name`` (attribute used to
-   access the provider, e.g. ``generic.some_provider``).
-3. Decide how the provider is attached — see the next subsection.
+2. Set ``Meta.name`` to choose how you access the provider (for example,
+   ``generic.some_provider``). This is optional for manual registration.
+3. Choose whether to register the provider automatically or add it to
+   specific instances.
 
-All custom providers must subclass ``BaseProvider`` so they share Mimesis’s
-:class:`~mimesis.random.Random` instance. See :ref:`seeded_data` for seeded
-access to ``self.random``.
+Use ``self.random`` to generate reproducible values when the provider
+has a seed. See :ref:`seeded_data`.
 
 Choosing how to attach the provider
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 When a subclass defines ``Meta.name``, Mimesis may register it in
-:class:`~mimesis.providers.base.ProviderRegistry` at **class definition** time.
+:class:`~mimesis.providers.base.ProviderRegistry` at class definition time.
 :class:`~mimesis.Generic` builds its attributes from that registry, and
-:class:`~mimesis.schema.Field` uses ``Generic`` internally — so registration
+:class:`~mimesis.schema.Field` uses ``Generic`` internally, so registration
 affects both.
 
-Control this with ``Meta.auto_register``:
+Set ``Meta.auto_register`` to control registration.
 
 +--------------------------+-----------------------------------------------------+
-| Setting                  | Use when                                            |
+| Setting                  | When to use it                                      |
 +==========================+=====================================================+
 | ``auto_register = False``| **Recommended for application code and tests.**     |
 |                          | You attach the provider yourself with               |
 |                          | ``add_provider()`` on specific ``Generic``          |
-|                          | instances. Nothing leaks into unrelated             |
-|                          | ``Generic`` / ``Field`` objects.                    |
+|                          | instances. Other ``Generic`` and ``Field`` objects  |
+|                          | are unaffected.                                     |
 +--------------------------+-----------------------------------------------------+
-| ``auto_register = True`` | **For reusable plugins / shared libraries.**        |
-| (default if omitted)     | After the class is imported, every **new**          |
-|                          | ``Generic()`` and ``Field()`` exposes the provider  |
-|                          | automatically — no ``add_provider()`` call.         |
+| ``auto_register = True`` | **For reusable plugins and shared libraries.**      |
+| (default if omitted)     | Once you import the provider class, each new        |
+|                          | ``Generic`` or ``Field`` instance exposes the       |
+|                          | provider automatically.                             |
 +--------------------------+-----------------------------------------------------+
 
 .. note::
    Auto-registration only affects instances created **after** the provider
-   class is defined. Existing ``Generic`` objects are unchanged; call
+   class is defined. Existing ``Generic`` objects are unchanged. Call
    ``add_provider()`` on them if you need the provider there too.
 
 Step by step: explicit attachment
@@ -167,7 +159,7 @@ Step by step: explicit attachment
             name = "another"
             auto_register = False
 
-        def __init__(self, seed, message: str) -> None:
+        def __init__(self, seed, message: str = "Bye!") -> None:
             super().__init__(seed=seed)
             self.message = message
 
@@ -183,7 +175,7 @@ Step by step: explicit attachment
 
     generic = Generic(locale=Locale.DEFAULT)
     generic.add_provider(SomeProvider)  # or: generic += SomeProvider
-    generic.add_provider(Another, message="Bye!")
+    generic.add_provider(Another, message="Goodbye!")
 
 Extra keyword arguments (except ``seed``, which is always taken from
 ``Generic``) are passed to the provider’s ``__init__``.
@@ -196,7 +188,7 @@ Extra keyword arguments (except ``seed``, which is always taken from
     # 'Hello!'
 
     generic.another.bye()
-    # 'Bye!'
+    # 'Goodbye!'
 
 Attach several providers at once with
 :meth:`~mimesis.providers.generic.Generic.add_providers`:
@@ -209,7 +201,7 @@ If ``Meta.name`` is omitted, ``add_provider()`` falls back to the class name
 in lowercase (``SomeProvider`` → ``generic.someprovider``). Prefer setting
 ``Meta.name`` explicitly.
 
-A class that does not inherit from ``BaseProvider`` raises ``TypeError``:
+``add_provider()`` raises ``TypeError`` if the class does not inherit from ``BaseProvider``.
 
 .. code-block:: python
 
@@ -272,8 +264,7 @@ in **locale-specific JSON files** (the same pattern as built-in providers like
 Step 1: Create a data directory
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Layout one folder per locale; each locale folder contains the same JSON
-filename:
+Create one folder per locale. Give the JSON file in each folder the same name.
 
 .. code-block:: text
 
@@ -285,8 +276,8 @@ filename:
     └── ru/
         └── items.json
 
-Every locale you plan to use must have its own directory (locale codes match
-:class:`~mimesis.locales.Locale`, e.g. ``en``, ``ru``, ``de``).
+Use the codes from :class:`~mimesis.enums.Locale` as folder names, such as
+``de``, ``en``, and ``ru``.
 
 Step 2: Add JSON data
 ~~~~~~~~~~~~~~~~~~~~~
@@ -313,7 +304,7 @@ Step 3: Subclass ``BaseDataProvider``
 - ``datadir`` — :class:`~pathlib.Path` to the directory that contains the
   locale folders
 
-Read values with ``_extract()`` — pass a list of keys into the loaded JSON:
+Pass a list of keys to ``_extract()`` to read a value from the JSON data.
 
 .. code-block:: python
 
@@ -360,5 +351,4 @@ Or attach it to ``Generic``. Pass ``locale=`` explicitly —
 
 If you set ``auto_register = True`` instead, any **new** ``Generic(locale=...)``
 constructed after the class is defined will expose ``generic.items`` and load
-JSON for that locale automatically (same as built-in locale-dependent
-providers).
+the JSON data for that locale on first access.

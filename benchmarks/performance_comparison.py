@@ -165,9 +165,9 @@ def benchmark_uniqueness(
 
 def format_time(ms: float) -> str:
     if ms < 0.001:
-        return f"{ms * 1000:.3f} ns"
+        return f"{ms * 1_000_000:.3f} ns"
     elif ms < 1:
-        return f"{ms:.3f} µs"
+        return f"{ms * 1000:.3f} µs"
     else:
         return f"{ms:.3f} ms"
 

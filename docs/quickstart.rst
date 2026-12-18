@@ -5,17 +5,15 @@ Quickstart
 Basic Usage
 -----------
 
-The typical process for using Mimesis involves importing the necessary provider,
-locale, and enums (if required). Next, create a provider instance and invoke the
-desired method with the appropriate parameters.
-
-Consider the following example:
+Import the provider, locale, and any enums you need. Then create a provider
+instance and call a method to generate data.
 
 .. code-block:: python
 
     from mimesis import Person
     from mimesis.locales import Locale
     from mimesis.enums import Gender
+
     person = Person(Locale.EN)
 
     person.full_name(gender=Gender.FEMALE)
@@ -25,52 +23,46 @@ Consider the following example:
     # Output: 'Jordon Hall'
 
 
-What did the code above do?
+In this example, we used :class:`~mimesis.enums.Locale` to select US English
+and :class:`~mimesis.enums.Gender` to generate a female name and a male name
+with :meth:`~mimesis.Person.full_name`. If you omit the locale,
+:class:`~mimesis.Person` defaults to ``Locale.EN``.
 
-1. First, we imported the :class:`~mimesis.Person` provider from **mimesis**.
-   An instance of this class will serve as our provider of personal data.
-2. We imported the :class:`~mimesis.enums.Locale` object, which provides locale codes and must be used as a parameter for locale-dependent data providers.
-3. We imported the :class:`~mimesis.enums.Gender` object from the :mod:`mimesis.enums` module, which we use as a parameter for :meth:`~mimesis.Person.full_name`.
-4. Next, we generate a random female full name.
-5. The same as above, but for a male.
+.. _creating-objects:
 
-Creating objects
-----------------
+Choosing a provider
+-------------------
 
-If your app requires data in one particular language, it’s preferable to
-use the :class:`~mimesis.Generic()` class, which gives access to all providers through a
-single object, rather than through multiple separate providers.
-Using :class:`~mimesis.Generic()` lets you get rid of several extra lines of
-code.
+If you need just one provider, import it directly. For several providers
+that share a locale, :class:`~mimesis.Generic` gives you access to all of
+them through one object.
 
-Incorrect:
+For example, you can create individual providers for US English.
 
 .. code-block:: python
 
-    from mimesis import Person, Datetime, Text, Code
+    from mimesis import Person, Datetime
     from mimesis.locales import Locale
 
-    person = Person(Locale.RU)
-    datetime = Datetime(Locale.RU)
-    text = Text(Locale.RU)
-    code = Code(Locale.RU)
+    person = Person(Locale.EN)
+    datetime = Datetime(Locale.EN)
 
-
-Correct:
+Or use a single ``Generic`` instance for both providers.
 
 .. code-block:: python
 
     from mimesis import Generic
     from mimesis.locales import Locale
+
     generic = Generic(locale=Locale.EN)
 
     generic.person.username()
     # Output: 'sherley3354'
 
     generic.datetime.date()
-    # Output: '14-05-2007'
+    # Output: datetime.date(2007, 5, 14)
 
-Still correct:
+If you need the same provider for two locales, create an instance for each locale.
 
 .. code-block:: python
 
@@ -81,7 +73,7 @@ Still correct:
     p_sv = Person(Locale.SV)
 
 
-Also correct:
+For a temporary change, use ``override_locale()``.
 
 .. code-block:: python
 
@@ -90,18 +82,13 @@ Also correct:
 
     person = Person(Locale.EN)
     with person.override_locale(Locale.SV):
-        pass
-
-
-Importing individual providers may be useful if you only need access to the data provided by that specific class.
-However, if you require access to a broader range of data, it is recommended to use the :class:`~mimesis.Generic()` class instead.
-This will enable you to access data from all available providers within the library.
+        person.full_name()
 
 
 What's next?
 ------------
 
-- See :ref:`providers` for a list of all available providers.
-- See :ref:`structured_data_generation` for generating structured data.
+- See :ref:`providers` to learn how to use and extend providers.
+- See :ref:`structured_data_generation` to learn how to generate structured data.
 - See :ref:`locale` for a list of all available locales.
 - See :ref:`api-reference` for a list of all available methods, providers, and enums.

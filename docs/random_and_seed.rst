@@ -1,18 +1,19 @@
 .. _seeded_data:
 
-Random and Seed
-===============
+.. _random-and-seed:
+
+Random Numbers and Seeding
+==========================
 
 This section describes how to use the random number generator and how to seed it.
 
 Random
 ------
 
-All of the data providers in this library are subclasses of the :class:`~mimesis.providers.base.BaseProvider`
-class, which has a **random** attribute.
-This attribute is an instance of the :class:`~mimesis.random.Random` class from the module :mod:`~mimesis.random`.
-
-If you are creating your own data provider, you should use this random attribute to access the random number generator.
+Each :class:`~mimesis.providers.base.BaseProvider` instance has a
+``random`` attribute that holds a :class:`~mimesis.random.Random` instance.
+In a custom provider, use ``self.random`` so your methods respect the
+provider's seed.
 
 .. code-block:: python
 
@@ -37,17 +38,15 @@ Seeding
 -------
 
 .. note::
-    Keep in mind that some methods of some providers cannot be used with seeded
-    providers due to their nondeterministic nature.
+    Some methods are nondeterministic and cannot be used with a seeded
+    provider.
 
 .. note::
-    We support ``pytest_randomly`` and its global seed.
-    If you use it during ``pytest`` runs,
-    ``mimesis`` will have the same seed as shown in your ``pytest`` output:
-    ``Using --randomly-seed=XXX``
+    When you run tests with ``pytest-randomly``, Mimesis uses the global
+    seed shown in the pytest output (``Using --randomly-seed=XXX``).
 
-To use seeded data, just pass an argument *seed* (which can be *int*, *str*, *bytes*, or *bytearray*)
-to the data provider:
+To generate reproducible data, pass a ``seed`` to the provider. The seed can
+be an ``int``, ``str``, ``bytes``, or ``bytearray``.
 
 .. code-block:: python
 
@@ -55,7 +54,7 @@ to the data provider:
 
     person = Person(locale=Locale.TR, seed=0xFF)
     person.full_name()
-    # Output: 'Gizem Tekand'
+    # Output: 'Giray Tekand'
 
 When sampling with ``unique=True``, ``Choice`` keeps the first occurrence of
 each value before drawing the sample. With the same input sequence and
@@ -65,8 +64,8 @@ provider seed, changing ``PYTHONHASHSEED`` does not affect the result.
 Reseeding
 ---------
 
-To reseed the random number generator, you can use the :meth:`~mimesis.providers.BaseProvider.reseed`
-method of the :class:`~mimesis.providers.BaseProvider` class:
+Call :meth:`~mimesis.providers.BaseProvider.reseed` with the original seed
+to repeat the sequence of values.
 
 .. code-block:: python
 
@@ -83,7 +82,7 @@ method of the :class:`~mimesis.providers.BaseProvider` class:
     # Output: 'Fausto'
 
 
-If you want to use the same seed for all your data providers, then using :class:`~mimesis.Generic()` is a good option:
+Pass a seed to :class:`~mimesis.Generic` to use it across all its providers.
 
 .. code-block:: python
 
@@ -94,7 +93,7 @@ If you want to use the same seed for all your data providers, then using :class:
     generic.person.name()
     # Output: 'Donn'
     generic.datetime.date()
-    # Output: '2021-09-04'
+    # Output: datetime.date(2021, 9, 4)
     generic.text.word()
     # Output: 'platform'
 
@@ -102,7 +101,7 @@ If you want to use the same seed for all your data providers, then using :class:
 Global Seed
 -----------
 
-You can set a global seed for all data providers and use it without explicitly passing it to each provider:
+Set ``random.global_seed`` before creating your providers.
 
 .. code-block:: python
 
@@ -111,7 +110,7 @@ You can set a global seed for all data providers and use it without explicitly p
     random.global_seed = 0xFF
 
 
-Now you can use any data provider without passing the seed:
+New providers use the global seed unless you pass a seed explicitly.
 
 .. code-block:: python
 
@@ -125,12 +124,9 @@ Now you can use any data provider without passing the seed:
 Weighted Choice
 ---------------
 
-You might wish to produce data with a specific likelihood of appearing.
-
-For example, suppose you want to produce random full names for males
-and females, but with a greater likelihood of female names being generated.
-
-Here's one approach:
+Use ``weighted_choice()`` to make some values more likely than others.
+In this example, each call has an 80% chance of selecting ``Gender.FEMALE``
+and a 20% chance of selecting ``Gender.MALE``.
 
 .. code-block:: python
 
@@ -168,6 +164,7 @@ Output:
 
 .. note::
 
-    We are accessing the **random** attribute of the :class:`~mimesis.Person` class to ensure the same seed.
+    Using ``person.random`` ensures that the weighted choice and name generation
+    use the same random number generator.
 
 

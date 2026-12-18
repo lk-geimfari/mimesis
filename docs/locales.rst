@@ -3,19 +3,17 @@
 Locales
 =======
 
-Mimesis supports multiple locales. This means that you can generate
-data in different languages and for different countries.
+Use a locale to generate data for a particular language or region.
+Locale-dependent providers default to US English (``Locale.EN``).
 
-The default locale for all providers is English (United States) (``Locale.EN``).
-
-You have to import the :class:`~mimesis.enums.Locale` object first, like this:
+First, import :class:`~mimesis.enums.Locale`.
 
 .. code-block:: python
 
     from mimesis.locales import Locale
 
-Now you can specify a locale when creating providers, and they will return data that
-is appropriate for the language or country associated with that locale:
+Pass the locale to the provider when you create it. For example, you can
+generate addresses in Germany and Russia with the same provider class.
 
 .. code-block:: python
 
@@ -37,13 +35,13 @@ is appropriate for the language or country associated with that locale:
     ru.address()
     # Output: 'ул. Пехотная 125'
 
-See the table below for more details.
+.. _overriding-locale:
 
-Overriding locale
------------------
+Overriding the locale
+---------------------
 
-Sometimes you need only some data from another locale, and creating a new instance
-for such cases is not ideal, so it's better to temporarily override the current locale for the provider's instance:
+Use ``override_locale()`` to switch locales temporarily. When you exit
+the ``with`` block, the provider restores its original locale.
 
 .. code-block:: python
 
@@ -62,7 +60,7 @@ for such cases is not ideal, so it's better to temporarily override the current 
     person.full_name()
     # Output: 'Waldo Foster'
 
-You can also use it with :class:`~mimesis.Generic()`:
+You can also call ``override_locale()`` on a provider accessed through :class:`~mimesis.Generic`.
 
 .. code-block:: python
 
@@ -84,27 +82,26 @@ You can also use it with :class:`~mimesis.Generic()`:
 Supported locales
 -----------------
 
-Mimesis currently includes support for 47 different locales (see :class:`~mimesis.enums.Locale` for more details).
+Mimesis supports 48 locales. The table lists each locale's code and
+the corresponding :class:`~mimesis.enums.Locale` attribute.
 
-The table below lists all supported locales and their associated
-countries.
-
-=======  =======  ====================  ====================  ====================
-Country   Code    Associated attribute  Name                  Native Name
-=======  =======  ====================  ====================  ====================
-   🇦🇪    `ar-ae`  **Locale.AR_AE**      Arabic U.A.E          العربية
-   🇩🇿    `ar-dz`  **Locale.AR_DZ**      Arabic Algeria        العربية
-   🇪🇬    `ar-eg`  **Locale.AR_EG**      Arabic Egypt          العربية
-   🇯🇴    `ar-jo`  **Locale.AR_JO**      Arabic Jordan         العربية
-   🇰🇼    `ar-kw`  **Locale.AR_KW**      Arabic Kuwait         العربية
-   🇲🇦    `ar-ma`  **Locale.AR_MA**      Arabic Morocco        العربية
-   🇴🇲    `ar-om`  **Locale.AR_OM**      Arabic Oman           العربية
-   🇶🇦    `ar-qa`  **Locale.AR_QA**      Arabic Qatar          العربية
-   🇸🇦    `ar-sa`  **Locale.AR_SA**      Arabic Saudi Arabia   العربية
-   🇸🇾    `ar-sy`  **Locale.AR_SY**      Arabic Syria          العربية
-   🇹🇳    `ar-tn`  **Locale.AR_TN**      Arabic Tunisia        العربية
-   🇾🇪    `ar-ye`  **Locale.AR_YE**      Arabic Yemen          العربية
-   🇨🇿    `cs`     **Locale.CS**         Czech                 Česky
+======== =======  ====================  ===================== ====================
+Country   Code    Locale attribute      Name                  Native name
+======== =======  ====================  ===================== ====================
+   🇦🇪    `ar-ae`  **Locale.AR_AE**      Arabic (UAE)          العربية
+   🇩🇿    `ar-dz`  **Locale.AR_DZ**      Arabic (Algeria)      العربية
+   🇪🇬    `ar-eg`  **Locale.AR_EG**      Arabic (Egypt)        العربية
+   🇯🇴    `ar-jo`  **Locale.AR_JO**      Arabic (Jordan)       العربية
+   🇰🇼    `ar-kw`  **Locale.AR_KW**      Arabic (Kuwait)       العربية
+   🇲🇦    `ar-ma`  **Locale.AR_MA**      Arabic (Morocco)      العربية
+   🇴🇲    `ar-om`  **Locale.AR_OM**      Arabic (Oman)         العربية
+   🇶🇦    `ar-qa`  **Locale.AR_QA**      Arabic (Qatar)        العربية
+   🇸🇦    `ar-sa`  **Locale.AR_SA**      Arabic (Saudi Arabia) العربية
+   🇸🇾    `ar-sy`  **Locale.AR_SY**      Arabic (Syria)        العربية
+   🇹🇳    `ar-tn`  **Locale.AR_TN**      Arabic (Tunisia)      العربية
+   🇾🇪    `ar-ye`  **Locale.AR_YE**      Arabic (Yemen)        العربية
+   🇦🇿    `az`     **Locale.AZ**         Azerbaijani           Azərbaycanca
+   🇨🇿    `cs`     **Locale.CS**         Czech                 Čeština
    🇩🇰    `da`     **Locale.DA**         Danish                Dansk
    🇩🇪    `de`     **Locale.DE**         German                Deutsch
    🇦🇹    `de-at`  **Locale.DE_AT**      Austrian German       Deutsch
@@ -134,9 +131,9 @@ Country   Code    Associated attribute  Name                  Native Name
    🇵🇹    `pt`     **Locale.PT**         Portuguese            Português
    🇧🇷    `pt-br`  **Locale.PT_BR**      Brazilian Portuguese  Português Brasileiro
    🇷🇺    `ru`     **Locale.RU**         Russian               Русский
-   🇸🇰    `sk`     **Locale.SK**         Slovak                Slovensky
+   🇸🇰    `sk`     **Locale.SK**         Slovak                Slovenčina
    🇸🇪    `sv`     **Locale.SV**         Swedish               Svenska
    🇹🇷    `tr`     **Locale.TR**         Turkish               Türkçe
    🇺🇦    `uk`     **Locale.UK**         Ukrainian             Українська
    🇨🇳    `zh`     **Locale.ZH**         Chinese               汉语
-=======  =======  ====================  ====================  ====================
+======== =======  ====================  ===================== ====================

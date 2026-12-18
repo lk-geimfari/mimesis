@@ -1,8 +1,7 @@
 Contents
 --------
 
-Mimesis provides configuration and conventions, with sensible defaults. This section of the
-documentation explains the different parts of Mimesis and how they can be used, customized, and extended.
+Learn how to install Mimesis, generate data, and customize providers and schemas.
 
 .. toctree::
    :maxdepth: 2
@@ -22,8 +21,7 @@ documentation explains the different parts of Mimesis and how they can be used, 
 API Reference
 -------------
 
-If you are looking for information on a specific function, class or
-method, this part of the documentation is for you.
+Look up a function, class, or method in the API reference.
 
 .. toctree::
    :maxdepth: 2
@@ -35,7 +33,7 @@ method, this part of the documentation is for you.
 Additional Information
 ----------------------
 
-Disclaimers, legal information, and other details are provided here for those interested.
+See the license, list of contributors, disclaimer, and changelog.
 
 .. toctree::
    :maxdepth: 1

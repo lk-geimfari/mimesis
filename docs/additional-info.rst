@@ -69,7 +69,7 @@ Patches and Suggestions
 -  Ranwise (`ranwise`_)
 -  Sambuddha Basu (`sammyshj`_)
 -  Thomas Carroll (`Uncleleech`_)
--  Tsimpitas Dimitris `TsimpDim`_
+-  Tsimpitas Dimitris (`TsimpDim`_)
 -  Vladislav Glinsky (`cl0ne`_)
 -  Yn-Coder (`yn-coder`_)
 -  Dmytro Zelinskyi (`zelds`_)
@@ -119,7 +119,7 @@ Patches and Suggestions
 Disclaimer
 ==========
 
-The creators of Mimesis do not hold themselves accountable for how you
-employ the library's functionalities or the data generated with it.
+The creators of Mimesis are not responsible for how you use the library
+or the data it generates.
 Mimesis is designed to facilitate testing and is intended for legitimate use.
 Mimesis should not be used for illicit purposes.

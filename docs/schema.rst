@@ -12,15 +12,13 @@ Structured Data Generation
 Introduction
 ------------
 
-The classes :class:`~mimesis.schema.Field` and :class:`~mimesis.schema.Fieldset` are used for generating
-structured data in conjunction with :class:`~mimesis.schema.Schema`.
+Use three classes to generate structured data.
 
-- :class:`~mimesis.schema.Field` is used to generate a single value for a given field name.
-- :class:`~mimesis.schema.Fieldset` is used to generate a set of values for a given field name.
-- :class:`~mimesis.schema.Schema` is used to generate structured data using a schema definition.
+- :class:`~mimesis.schema.Field` generates a single value.
+- :class:`~mimesis.schema.Fieldset` generates a list of values for one field.
+- :class:`~mimesis.schema.Schema` generates records from a schema definition.
 
-Instances of :class:`~mimesis.schema.Field` and :class:`~mimesis.schema.Fieldset` are callable objects
-that accept:
+When you call a ``Field`` or ``Fieldset`` instance, you can pass the following arguments.
 
 - A method name as the first argument (``name``)
 - An optional ``key`` function as the second argument for transformations
@@ -39,7 +37,7 @@ To generate a single value for a field, instantiate the :class:`~mimesis.schema.
     >>> from mimesis import Field, Locale
     >>> field = Field(locale=Locale.EN)
 
-You can then use this instance as an entry point to access all methods of the available providers:
+Call the instance with the name of a provider method.
 
 .. code:: python
 
@@ -91,24 +89,21 @@ The implicit approach specifies only the method name without the provider:
     >>> field("username", mask="U_d", drange=(100, 1000))
 
 
-Mimesis will call either the first registered custom field handler named ``username``
-or the first provider with a method of that name.
+Mimesis looks for a custom field handler named ``username``. If none is
+registered, it calls the first provider method it finds with that name.
 
 .. warning::
 
-    Custom field handlers always take precedence over provider methods
-    when names match, due to their higher priority in the lookup order
-    (see :ref:`custom_field_handlers`).
+    If a custom handler and a provider method share a name, use the
+    explicit field name to call the provider method (see :ref:`custom_field_handlers`).
 
+.. _generating-a-set-of-values:
 
-Generating a Set of Values
---------------------------
+Generating a List of Values
+---------------------------
 
-Sometimes it's necessary to generate a set of values for a given field instead of a single value.
-This can be achieved using the :class:`~mimesis.schema.Fieldset` class, which is very similar to :class:`~mimesis.schema.Field`.
-
-The main difference is that :class:`~mimesis.schema.Fieldset` generates a list of values for a field,
-while :class:`~mimesis.schema.Field` generates a single value.
+Use :class:`~mimesis.schema.Fieldset` to generate several values for one field.
+The ``i`` argument sets the number of values to generate and defaults to 10.
 
 Example:
 
@@ -119,13 +114,9 @@ Example:
     >>> fieldset("name", i=3)
     ['Basil', 'Carlee', 'Sheryll']
 
-The keyword argument **i** is used to specify the number of values to generate.
-If **i** is not specified, the default value of 10 is used.
-
-The :class:`~mimesis.schema.Fieldset` class is a subclass of :class:`~mimesis.schema.BaseField` and inherits
-all its methods, attributes, and properties. This means the API of :class:`~mimesis.schema.Fieldset` is almost the same
-as :class:`~mimesis.schema.Field`, which is also a subclass of :class:`~mimesis.schema.BaseField`.
-The only difference is that :class:`~mimesis.schema.Fieldset` accepts an additional keyword argument **i**.
+Both :class:`~mimesis.schema.Fieldset` and :class:`~mimesis.schema.Field`
+inherit from :class:`~mimesis.schema.BaseField`. Only ``Fieldset`` accepts
+the additional ``i`` argument.
 
 Customizing the Iteration Parameter
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -149,10 +140,7 @@ Example:
 Defining Schemas
 ----------------
 
-Now that you understand how to use :class:`~mimesis.schema.Field` and :class:`~mimesis.schema.Fieldset`,
-let's look at how to use them to generate structured data with :class:`~mimesis.schema.Schema`.
-
-First, let's import the required classes and enums and create the necessary instances:
+First, create a ``Field`` and a ``Fieldset`` for the same locale.
 
 .. code:: python
 
@@ -167,8 +155,8 @@ Next, we need to define a schema:
 
 .. warning::
 
-    The schema **must be wrapped in a callable object** to ensure it is evaluated
-    dynamically, rather than just once. Otherwise, the same data will be generated for each iteration.
+    Pass a callable to ``Schema`` so that Mimesis evaluates the fields on
+    each iteration. Passing a dictionary directly raises ``SchemaError``.
 
 .. code:: python
 
@@ -285,8 +273,8 @@ Key Functions and Transformations
 
 .. versionadded:: 19.0.0
 
-The :mod:`mimesis.keys` module provides transformation functions that can be applied to field values
-via the ``key`` parameter. These functions execute after value generation but before returning to the caller.
+Use the ``key`` parameter to transform a generated value before Mimesis
+returns it. The :mod:`mimesis.keys` module provides built-in transformations.
 
 Example:
 
@@ -301,7 +289,7 @@ Example:
     >>> fieldset("name", key=str.upper)
     ['PETER', 'MARY', 'ROBERT']
 
-As you can see, a **key** function can be applied to both **field** and **fieldset**.
+``Field`` applies the key function to its result. ``Fieldset`` applies it to each value in the list.
 
 The same ``key`` parameter works with :meth:`~mimesis.builder.SchemaBuilder.f` when defining
 relational schemas (see :doc:`relational`). Any callable accepted by
@@ -320,8 +308,7 @@ passed as ``key=``:
     ...     "email": sb.f("email", key=maybe(None, probability=0.2)),
     ... })
 
-Although you can use any callable object as a key function, Mimesis provides a comprehensive
-set of built-in key functions for various transformations:
+The built-in key functions fall into three groups.
 
 - :ref:`key_string_transformations`
 - :ref:`key_sequence_operations`
@@ -340,7 +327,7 @@ Transliteration
 
 **romanize**
 
-The :func:`~mimesis.keys.romanize` function transliterates strings from Cyrillic script to Latin (romanized) script.
+Use :func:`~mimesis.keys.romanize` to transliterate Cyrillic text into the Latin alphabet.
 
 Example:
 
@@ -355,7 +342,7 @@ Example:
 
     >>> field = Field(locale=Locale.UK)
     >>> field("full_name", key=romanize(Locale.UK))
-    'Dem'jan Babarychenko'
+    "Dem'jan Babarychenko"
 
 
 Currently, :func:`~mimesis.keys.romanize` only works with Russian (**Locale.RU**),
@@ -372,6 +359,8 @@ The :func:`~mimesis.keys.snake_case` function converts strings to snake_case for
 
 .. code-block:: python
 
+    >>> from mimesis import Field, keys
+    >>> field = Field()
     >>> field("occupation", key=keys.snake_case)
     'cab_driver'
 
@@ -472,7 +461,7 @@ The :func:`~mimesis.keys.hash_with` function hashes a string using a specified a
 Python's :mod:`hashlib` module. Supported algorithms include ``sha256``, ``sha1``, ``md5``,
 ``sha512``, and others available in :data:`hashlib.algorithms_available`.
 
-This is useful for generating hashed passwords, checksums, or unique identifiers.
+For example, you can generate checksums for test data.
 
 .. code-block:: python
 
@@ -506,8 +495,7 @@ alternatives (``-`` and ``_``).
 Sequence Operations
 ~~~~~~~~~~~~~~~~~~~
 
-Key functions for working with sequences (lists and tuples). These functions help manipulate
-collections of values generated by fieldsets or methods that return sequences.
+Use sequence operations with provider methods that return lists or tuples.
 
 **join**
 
@@ -515,34 +503,27 @@ The :func:`~mimesis.keys.join` function takes a list or tuple and joins all item
 string using the specified separator. By default, it uses ``", "`` as the separator, and each item
 is automatically converted to a string before joining.
 
-This is particularly useful when working with :class:`~mimesis.schema.Fieldset` to combine
-multiple generated values into a single formatted string.
+When you use ``join`` with :class:`~mimesis.schema.Fieldset`, it joins
+each list of words separately.
 
 .. code-block:: python
 
+    >>> fieldset = Fieldset(i=3)
     >>> fieldset("words", key=keys.join(' | '))
     ['personals | errors', 'eyes | monday', 'kim | mn']
 
 .. _key_conditional_composition:
 
-Conditional and Composition
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _conditional-and-composition:
 
-Advanced key functions that enable conditional transformations and function composition.
-These provide powerful ways to combine multiple transformations or apply logic
-to your data generation.
+Conditional Transformations and Function Composition
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **maybe**
 
-Real-world data can be messy and may contain missing values.
-Generating data with **None** values can help create more realistic synthetic data.
-
-You can achieve this using the :func:`~mimesis.keys.maybe` key function.
-
-It has nothing to do with `monads <https://wiki.haskell.org/All_About_Monads>`_;
-it's simply a closure accepting two arguments: **value** and **probability**.
-
-Example:
+:func:`~mimesis.keys.maybe` returns a key function that replaces a generated
+value with a specified alternative at a given probability. For example, use
+``None`` to simulate missing email addresses.
 
 .. code-block:: python
 
@@ -575,7 +556,7 @@ By default, it uses ``"[REDACTED]"``, but you can specify any string.
 This is useful for generating datasets where sensitive fields need to be masked or
 for creating test data that simulates redacted documents.
 
-Use it with :func:`~mimesis.keys.apply_if` to make it meaningful.
+Combine it with :func:`~mimesis.keys.apply_if` to mask only values that meet a condition.
 
 .. code-block:: python
 
@@ -585,11 +566,9 @@ Use it with :func:`~mimesis.keys.apply_if` to make it meaningful.
 
 **apply_if**
 
-The :func:`~mimesis.keys.apply_if` function conditionally applies a transformation based on a
-predicate function. If the condition is true, it applies the first transform; if false,
-it can optionally apply an alternative transform or return the value unchanged.
-
-This enables dynamic data transformations based on the generated value's characteristics.
+Use :func:`~mimesis.keys.apply_if` to transform a value when a condition
+is true. If the condition is false, the function applies the optional
+``otherwise`` transformation or returns the original value unchanged.
 
 .. code-block:: python
 
@@ -605,7 +584,7 @@ This enables dynamic data transformations based on the generated value's charact
     ...     keys.prefix('[LONG] '),
     ...     keys.prefix('[SHORT] ')
     ... ))
-    '[LONG] This is a very long sentence...'
+    '[LONG] This sentence contains more than fifty characters.'
 
     >>> # Convert to uppercase only if it contains a digit
     >>> field("person.username", key=keys.apply_if(
@@ -619,8 +598,7 @@ This enables dynamic data transformations based on the generated value's charact
 The :func:`~mimesis.keys.pipe` function chains multiple key functions together, applying them
 in sequence from left to right. The output of each function becomes the input to the next.
 
-This is one of the most powerful key functions, enabling complex transformations by composing
-simpler functions. It's inspired by Elixir's pipe operator (``|>``).
+The function is inspired by Elixir’s pipe operator (``|>``).
 
 .. code-block:: python
 
@@ -655,15 +633,10 @@ instance as their second parameter (like :func:`~mimesis.keys.maybe`).
 Accessing the Random Instance
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-To ensure all key functions share the same seed, you may need to access the random object,
-especially if you write a complex key function that performs additional operations with it.
-
-To achieve this, create a **key function** that accepts two parameters: ``result`` and ``random``.
-The ``result`` parameter represents the output generated by the field,
-while ``random`` is an instance of the :class:`~mimesis.random.Random`
-class, ensuring all key functions that use randomness share the same seed.
-
-Here's an example:
+If a key function needs randomness, give it two parameters, ``result``
+and ``random``. Mimesis passes the generated value and the field's
+:class:`~mimesis.random.Random` instance. Using that instance keeps
+the transformation reproducible when you set a seed.
 
 .. code-block:: python
 
@@ -680,25 +653,26 @@ Here's an example:
 Transforming Items with ``map()`` and ``SchemaContext``
 -------------------------------------------------------
 
-Keep the schema definition focused on **fake domain fields**. Use
-:meth:`~mimesis.schema.Schema.map` when you still need **per-record
-post-processing** after values are generated:
+Use :meth:`~mimesis.schema.Schema.map` to transform a record after
+Mimesis generates its fields. Here are some common uses.
 
-- derive fields from other fields
-- reshape records for a destination format (API payload, ORM model, DataFrame row)
-- rename, drop, or nest keys
-- attach generation metadata that should not live inside the schema lambda
+- Derive fields from other fields.
+- Reshape records for an API, ORM, or DataFrame.
+- Rename, drop, or nest keys.
+- Attach metadata to each record.
 
 Transformers run in registration order and work with both
 :meth:`~mimesis.schema.Schema.create` and lazy iteration
 (``for item in schema``).
 
-When to use ``map(item)`` vs ``map(item, ctx)``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. _when-to-use-map-item-vs-map-item-ctx:
 
-A transformer may accept either:
+Choosing a transformer signature
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- ``item`` alone — enough when the output depends only on the generated record
+The transformer you pass to ``map()`` can accept either of these argument lists.
+
+- ``item`` alone — when the output depends only on the generated record
 - ``(item, ctx)`` — when you also need generation metadata from
   :class:`~mimesis.schema.SchemaContext`
 
@@ -713,7 +687,7 @@ Use context when you would otherwise reach for a mutable counter, outer
 closures, or a separate ``enumerate(schema.create())`` step. Typical cases:
 
 - number rows as they are generated
-- stamp each record with tenant / environment / job IDs once for the whole run
+- add the same tenant, environment, or job ID to each record
 - include the active seed in exported metadata without putting it in every field
 
 Derive and enrich records
@@ -808,9 +782,9 @@ every ``.map()`` callback:
    Transformers are applied in the order they were registered with ``.map()``.
    Prefer small, focused transformers so each step does one job.
 
-   Put fake domain data in the schema; use ``key=`` for per-field transforms;
-   use ``.map()`` for per-record transforms; use ``SchemaContext`` when a
-   transformer needs row position, seed, or shared run configuration.
+   Use ``key=`` to transform individual values and ``.map()`` to transform
+   whole records. Use ``SchemaContext`` when a transformer needs the row
+   position, seed, or shared configuration.
 
 
 .. _custom_field_handlers:
@@ -825,43 +799,33 @@ Custom Field Handlers
     We use :class:`~mimesis.schema.Field` in our examples, but all the features described
     below are available for :class:`~mimesis.schema.Fieldset` as well.
 
-Sometimes it's necessary to register custom field handlers or override existing ones to return custom data.
-This can be achieved using **custom field handlers**.
+Use a custom field handler to generate values for a new field or to
+override a provider method with the same name.
 
-A custom field handler can be any callable object. It should accept an instance of :class:`~mimesis.random.Random` as
-its first argument and **keyword arguments** (``**kwargs``) for any remaining arguments, and return the result.
+A handler is a callable that receives the field's :class:`~mimesis.random.Random`
+instance as its first positional argument. Mimesis passes any additional
+arguments by keyword. The handler returns the generated value.
 
+For example, both of these signatures are valid.
 
-.. warning::
-
-    **Every** field handler must accept a random instance as its first argument.
-    This ensures it uses the same :class:`~mimesis.random.Random` instance as the rest of the library.
-
-    Valid signatures for field handlers:
-
-    - ``field_handler(random, **kwargs)``
-    - ``field_handler(random, a=None, b=None, c=None, **kwargs)``
-    - ``field_handler(random, **{a: None, b: None, c: None})``
-
-    The key requirement is that the first argument must be positional (a random instance), and the rest must be **keyword arguments**.
+- ``field_handler(random, **kwargs)``
+- ``field_handler(random, a=None, b=None, **kwargs)``
 
 
 Registering a Field Handler
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Suppose you want to create a field that returns a random value from a list of values. First, create
-a callable object that handles the field. Let's call it ``my_field``.
+Define a function that randomly selects one of two values.
 
 .. code-block:: python
 
-    def my_field(random, a=None, b=None) -> Any:
+    def my_field(random, a=None, b=None):
         return random.choice([a, b])
 
 
-Next, register it using a name you intend to use later. Note that **every** field handler must be registered
-with a unique name; otherwise, you will override an existing handler.
-
-In this example, we'll name the field ``hohoho``.
+Register the function under the name ``hohoho``. If a handler already
+exists under that name, Mimesis keeps the original handler. To replace it,
+unregister it first.
 
 .. note::
 
@@ -878,8 +842,8 @@ In this example, we'll name the field ``hohoho``.
     'a'
 
 
-You can still use a key function, but the order of arguments matters: the field name comes first,
-the key function second, followed by the keyword arguments (``**kwargs``) passed to the field handler:
+Pass ``key`` to transform the handler's result. Mimesis forwards ``a``
+and ``b`` to the handler.
 
 .. code-block:: python
 
@@ -890,14 +854,14 @@ You can register multiple handlers at once:
 
 .. code-block:: python
 
-    >>> field.register_handlers(
-        fields=[
-            ('mf1', my_field_1),
-            ('mf2', my_field_2),
-        ]
-    )
-    >>> field("mf1", key=str.lower)
-    >>> field("mf2", key=str.upper)
+    >>> field.register_handlers([
+    ...     ("color", lambda random, **kwargs: random.choice(["red", "blue"])),
+    ...     ("size", lambda random, **kwargs: random.choice(["S", "M", "L"])),
+    ... ])
+    >>> field("color", key=str.upper)
+    'BLUE'
+    >>> field("size")
+    'M'
 
 
 Registering Handlers with Decorators
@@ -905,21 +869,13 @@ Registering Handlers with Decorators
 
 .. versionadded:: 12.0.0
 
-.. note::
-
-    The decorator ``@handle`` **can only be used with functions** and not with other callable objects.
-
-You can also register field handlers using the ``@field.handle('field_name')`` decorator.
-
-Example:
+Use ``@field.handle`` to register a function as you define it. Pass the
+field name to the decorator.
 
 .. code-block:: python
 
-    >>> from mimesis import Field
-
-    >>> field = Field()
     >>> @field.handle("my_field")
-    ... def my_field(random, a=None, b=None) -> Any:
+    ... def my_field(random, a=None, b=None):
     ...     return random.choice([a, b])
     ...
     >>> field("my_field", a="a", b="b")
@@ -938,28 +894,16 @@ To unregister a field handler:
 
     >>> field.unregister_handler("hohoho")
 
-Now you can't use it anymore and will get a ``FieldError`` if you try.
+Calling ``field("hohoho")`` now raises ``FieldError`` because no provider
+has a method with that name. Unregistering an unknown name has no effect.
 
-If you attempt to unregister a field handler that was never registered, nothing will happen:
-
-.. code-block:: python
-
-    >>> field.unregister_handler("blabla") # nothing happens
-
-
-You can also unregister multiple field handlers at once:
+To remove several handlers, pass a list of names to ``unregister_handlers()``.
 
 .. code-block:: python
 
-    >>> field.unregister_handlers(
-        fields=[
-            'wow',
-            'much',
-            'fields',
-        ]
-    )
+    >>> field.unregister_handlers(["color", "size"])
 
-or all of them at once:
+To remove all custom handlers, call ``unregister_all_handlers()``.
 
 .. code-block:: python
 
@@ -971,13 +915,10 @@ Field Aliases
 
 .. versionadded:: 12.0.0
 
-Sometimes you need a field name that truly matches your domain, and that's when field aliases become useful.
-
-To use field aliases, instantiate a :class:`~mimesis.schema.Field` or
-:class:`~mimesis.schema.Fieldset` and update the ``aliases`` attribute (a :class:`dict`)
-to map aliases to field names.
-
-Example:
+Use aliases to give fields names that match your domain. Each key in the
+``aliases`` dictionary is an alias, and its value is the corresponding field
+name. Both must be strings. You can define aliases on a
+:class:`~mimesis.schema.Field` or :class:`~mimesis.schema.Fieldset` instance.
 
 .. code-block:: python
 
@@ -985,15 +926,13 @@ Example:
 
     field = Field(Locale.EN)
 
-    # The key is an alias, the value is the field
-    # name to which the alias is associated (both should be strings).
     field.aliases.update({
-        '🇺🇸': 'country',
+        'country_of_origin': 'country',
         '🧬': 'dna_sequence',
         '📧': 'email',
         '📞': 'person.telephone',
-        '🍆': 'vegetable',
-        'ебаныйтокен': 'token_hex',
+        '🥕': 'vegetable',
+        'access_token': 'token_hex',
     })
 
 
@@ -1001,69 +940,57 @@ You can now use aliases instead of standard field names:
 
 .. code-block:: python
 
-    >>> field("🇺🇸")
-    'Iraq' # I swear this was generated randomly.
+    >>> field("country_of_origin")
+    'Iraq'
     >>> field("🧬")
     'ATTCTAGCAT'
-    >>> field('📧', domains=['@gmail.com'])
+    >>> field('📧', domains=['gmail.com'])
     'walker1827@gmail.com'
     >>> field('📞')
     '+17181130182'
-    >>> field('🍆')
+    >>> field('🥕')
     'Radicchio'
-    >>> field('ебаныйтокен')
+    >>> field('access_token')
     'aef9765d029c91ac737d04119c94a2b52a52d34b61bc39bec393e82e7bf0b8b5'
 
 
-As you can see, you can use any string as an alias, so I'm doing my part to get someone fired for emoji-driven code.
-Jokes aside, while any string can work as an alias, it's wise to choose one that fits your domain or
-context for clarity.
+Any string can serve as an alias, including an emoji. Choose names that
+make the purpose of each field clear.
 
-When you no longer need aliases, you can remove them individually like regular dictionary keys, or clear them all at once:
+Use ``pop()`` to remove one alias or ``clear()`` to remove them all.
 
 .. code-block:: python
 
-    >>> field.aliases.pop('🇺🇸')
-
-    # clear all aliases
-
+    >>> field.aliases.pop('country_of_origin')
+    'country'
     >>> field.aliases.clear()
 
 
 Performance Optimization
 ------------------------
 
-When using :meth:`~mimesis.schema.Schema.create`, all values are evaluated immediately,
-which impacts performance and memory usage for large datasets. Use the iteration protocol
-of :class:`~mimesis.schema.Schema` for a more efficient approach.
-
-Instead of eager evaluation:
+Use :meth:`~mimesis.schema.Schema.create` when you need all records in a
+single list.
 
 .. code-block:: python
 
     data = schema.create()
 
-Use lazy iteration:
+For large datasets, iterate over the schema to process one record at a time.
 
 .. code-block:: python
 
-    for item in schema:  # or schema.iterator(), which is the same
+    for item in schema:
         print(item)
 
 
-This approach leads to significant memory savings and better performance when generating large datasets.
-Lazy iteration is approximately 40–45% faster and 85–99%+ more memory-efficient,
-with efficiency increasing at larger scales.
-
-As a rule of thumb, if you plan to generate more than 10,000 items, or if your schema is highly complex,
-use lazy iteration.
+Lazy iteration avoids keeping the entire dataset in memory. It also lets
+you stop generating records as soon as you have enough.
 
 Exporting Data
 --------------
 
-Data can be exported to JSON, CSV, or pickle formats.
-
-Example:
+You can export records as JSON, CSV, or a Python pickle file.
 
 .. code-block:: python
 
@@ -1078,7 +1005,7 @@ Example:
             "pk": field("increment"),
             "name": field("text.word", key=maybe("N/A", probability=0.2)),
             "version": field("version"),
-            "timestamp": field("timestamp", TimestampFormat.RFC_3339),
+            "timestamp": field("timestamp", fmt=TimestampFormat.RFC_3339),
         },
         iterations=1000
     )
@@ -1087,15 +1014,15 @@ Example:
     schema.to_pickle(file_path='data.obj')
 
 
-Example of the content of ``data.csv`` (truncated):
+Here are the first few rows of a sample ``data.csv`` file.
 
 .. code:: text
 
-    pk,name,     version,        timestamp
-    1, save,     6.8.6-alpha.3,  2018-09-21T21:30:43Z
-    2, sponsors, 6.9.6-rc.7,     2015-03-02T06:18:44Z
-    3, N/A,      4.5.6-rc.8,     2022-03-31T02:56:15Z
-    4, queen,    9.0.6-alpha.11, 2008-07-22T05:56:59Z
+    pk,name,version,timestamp
+    1,save,6.8.6-alpha.3,2018-09-21T21:30:43Z
+    2,sponsors,6.9.6-rc.7,2015-03-02T06:18:44Z
+    3,N/A,4.5.6-rc.8,2022-03-31T02:56:15Z
+    4,queen,9.0.6-alpha.11,2008-07-22T05:56:59Z
 
 
 DataFrame Integration
@@ -1104,10 +1031,8 @@ DataFrame Integration
 Pandas
 ~~~~~~
 
-If you're using `pandas <https://pandas.pydata.org/>`_, you can leverage :class:`~mimesis.schema.Fieldset`.
-
-With :class:`~mimesis.schema.Fieldset`, you can create DataFrames that mirror the structure
-of your real-world data, enabling accurate and reliable testing and analysis:
+Use :class:`~mimesis.schema.Fieldset` to generate one list of values for
+each column in a `pandas <https://pandas.pydata.org/>`_ DataFrame.
 
 .. code-block:: python
 
@@ -1141,7 +1066,7 @@ Output:
 Polars
 ~~~~~~
 
-If you're using `polars <https://pola.rs/>`_, you can also leverage :class:`~mimesis.schema.Fieldset`.
+You can pass the same dictionary of lists to the `Polars <https://pola.rs/>`_ DataFrame constructor.
 
 .. code-block:: python
 

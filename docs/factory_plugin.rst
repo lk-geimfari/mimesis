@@ -5,30 +5,28 @@ Integration with factory_boy
 
 .. versionadded:: 15.0.0
 
-You no longer need any third-party packages to integrate Mimesis with ``factory_boy``.
-
-Mimesis requires ``factory_boy`` to be installed, but it's not a hard dependency.
-Therefore, you'll need to install it manually, like this:
+Mimesis includes an optional ``factory_boy`` plugin. If you already have
+Mimesis, install ``factory_boy`` to use the plugin.
 
 .. code-block:: bash
 
     poetry add --group dev factory_boy
 
-Alternatively, you can include it as an extra when installing Mimesis itself, like so:
+You can also install both packages together using the ``factory`` extra.
 
 .. code-block:: bash
 
-    poetry add --group dev mimesis[factory]
+    poetry add --group dev 'mimesis[factory]'
 
 
 Usage
 -----
 
-Look at the example below and you’ll understand how it works:
+First, define an ``Account`` class in ``account.py``.
 
 .. code-block:: python
 
-    class Account(object):
+    class Account:
         def __init__(self, username, email, name, surname, age):
             self.username = username
             self.email = email
@@ -37,13 +35,12 @@ Look at the example below and you’ll understand how it works:
             self.age = age
 
 
-
-
-Now, use the ``FactoryField`` class to define how fake data is generated:
+Use ``FactoryField`` to generate values for the attributes of each account.
 
 .. code-block:: python
 
     import factory
+    from mimesis.enums import Gender
     from mimesis.plugins.factory import FactoryField
 
     from account import Account
@@ -52,27 +49,25 @@ Now, use the ``FactoryField`` class to define how fake data is generated:
         class Meta(object):
             model = Account
 
-        username = FactoryField('username', template='l_d')
-        name = FactoryField('name', gender='female')
-        surname = FactoryField('surname', gender='female')
-        age = FactoryField('age', minimum=18, maximum=90)
+        username = FactoryField('username', mask='l_d')
+        name = FactoryField('name', gender=Gender.FEMALE)
+        surname = FactoryField('surname', gender=Gender.FEMALE)
+        age = FactoryField('integer_number', start=18, end=90)
         email = factory.LazyAttribute(
             lambda instance: '{0}@example.org'.format(instance.username)
         )
-        access_token = FactoryField('token', entropy=32)
+
+    account = AccountFactory()
 
 
-
-See `factory_boy <https://factoryboy.readthedocs.io/>`_ documentation for more information about how to use factories.
-
+See the `factory_boy documentation <https://factoryboy.readthedocs.io/>`_
+for more on defining and using factories.
 
 Configuration
 -------------
 
-You can also define custom field handlers for your factories. To do this, you need to
-define an attribute named ``field_handlers`` in the ``Params`` class of your factory.
-
-Just like this:
+To register custom field handlers, set ``field_handlers`` in the factory's
+``Params`` class. Each pair maps a field name to a callable.
 
 .. code-block:: python
 
@@ -81,7 +76,7 @@ Just like this:
 
     class FactoryWithCustomFieldHandlers(factory.Factory):
         class Meta(object):
-            model = Guest # Your model here
+            model = dict
 
         class Params(object):
             field_handlers = [
@@ -93,11 +88,10 @@ Just like this:
         nickname = FactoryField("nick")
 
 
-See `Custom Field Handlers <https://mimesis.name/en/master/schema.html#custom-field-handlers>`_ for more information
-about how to define custom field handlers.
+See :ref:`custom_field_handlers` for details.
 
 Factories and pytest
 --------------------
 
-We also recommend using `pytest-factoryboy <https://github.com/pytest-dev/pytest-factoryboy>`_.
-This way it will be possible to integrate your factories into pytest fixtures.
+Use `pytest-factoryboy <https://github.com/pytest-dev/pytest-factoryboy>`_
+to register your factories as pytest fixtures.

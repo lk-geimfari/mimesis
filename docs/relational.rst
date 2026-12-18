@@ -6,9 +6,9 @@ Relational Data Generation
 
 .. versionadded:: 20.0.0
 
-:class:`~mimesis.schema.Schema` is ideal for independent documents (see
-:doc:`schema`). When you need **related** collections — users and posts,
-orders and line items, etc. — use :class:`~mimesis.builder.SchemaBuilder`.
+Use :class:`~mimesis.schema.Schema` for independent documents (see
+:doc:`schema`). For related collections, such as users and posts or
+orders and line items, use :class:`~mimesis.builder.SchemaBuilder`.
 
 :class:`~mimesis.builder.SchemaBuilder` lets you:
 
@@ -17,12 +17,12 @@ orders and line items, etc. — use :class:`~mimesis.builder.SchemaBuilder`.
 - Embed a **whole related record** (``sb.ref(users)``)
 - **Nest** child documents inline (``addresses(count=2)``)
 - Generate everything in one ``create()`` call with **automatic dependency
-  resolution** (generation order does not depend on kwarg order)
+  resolution**, regardless of the order of the keyword arguments
 
 Quick Start
 -----------
 
-Create users and posts where each post references a user:
+Create five users and twenty posts. Each post references one of the users.
 
 .. code-block:: python
 
@@ -55,11 +55,13 @@ Defining Fields with ``f()``
 -----------------------------
 
 :meth:`~mimesis.builder.SchemaBuilder.f` creates a lazy field that is evaluated
-when data is generated. The first argument is a provider method name (the same
-names you pass to :class:`~mimesis.schema.Field`). Extra keyword arguments are
-forwarded to that method:
+when data is generated. Pass a provider method name as the first argument,
+just as you would with :class:`~mimesis.schema.Field`. The builder forwards
+additional keyword arguments to that method.
 
 .. code-block:: python
+
+    from mimesis.enums import TimestampFormat
 
     sb.f("username")
     sb.f("email", domains=["example.com"])
@@ -107,11 +109,13 @@ Foreign Keys and Whole Records
 ``sb.schema()`` returns a :class:`~mimesis.builder.SchemaRef`. Pass that
 reference to :meth:`~mimesis.builder.SchemaBuilder.ref` to link schemas:
 
-- **Foreign key** — ``sb.ref(users).id`` picks a random value of the ``id``
-  field from already generated ``users`` rows
-- **Whole record** — ``sb.ref(users)`` embeds a random full user dict
+- **Foreign key** — ``sb.ref(users).id`` selects the ``id`` of a random user
+  from the generated records
+- **Whole record** — ``sb.ref(users)`` embeds the complete record of a randomly selected user
 
 .. code-block:: python
+
+    sb = SchemaBuilder(Locale.EN, seed=0xFF)
 
     users = sb.schema("users", {
         "id": sb.f("increment", accumulator="user"),
@@ -128,8 +132,11 @@ reference to :meth:`~mimesis.builder.SchemaBuilder.ref` to link schemas:
     data = sb.create(users=3, posts=10)
 
 .. note::
+   Each call to ``sb.ref(users)`` selects a user independently, so the
+   embedded author's ID can differ from ``user_id``.
+
    Every schema referenced with ``sb.ref()`` must be included in the same
-   ``create()`` call (for example ``users=3``), so parent rows exist before
+   ``create()`` call (for example, ``users=3``), so parent rows exist before
    foreign keys are resolved.
 
 Nested Documents
@@ -158,13 +165,13 @@ this way do not need to be passed to ``create()``:
 Dependency Resolution
 ---------------------
 
-:meth:`~mimesis.builder.SchemaBuilder.create` topologically sorts schemas from
-foreign-key references. You can pass counts in any order:
+:meth:`~mimesis.builder.SchemaBuilder.create` uses foreign keys to determine
+which schemas to generate first. In the example above, posts reference
+users, so the builder generates users first even if you list posts first.
 
 .. code-block:: python
 
-    data = sb.create(api_keys=10, projects=5, users=3)
-    # users → projects → api_keys
+    data = sb.create(posts=10, users=3)
 
 Lifecycle Helpers
 -----------------
@@ -236,4 +243,4 @@ This generates:
 - 5 projects (each with a valid ``owner_id`` referencing a user)
 - 10 API keys (each with a valid ``project_id`` referencing a project)
 
-See also: :class:`~mimesis.builder.SchemaBuilder` API reference.
+See the :class:`~mimesis.builder.SchemaBuilder` API reference for details.

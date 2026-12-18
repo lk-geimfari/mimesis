@@ -10,27 +10,27 @@ Glossary
         A string that represents a method of a data provider.
 
     fieldset
-        A list of fields.
+        A generator that returns a list of values for a single field.
 
     provider
         A class that provides various data generators.
 
     locale
-        A locale that represents country-specific data for locale-dependent data providers.
+        A language or regional variant that determines which dataset a localized provider uses.
 
-        See :py:class:`~mimesis.enums.Locale`
+        See :py:class:`~mimesis.enums.Locale`.
 
     localized provider
         A provider that depends on external JSON files with localized data.
 
     universal provider
-        A provider without external dependencies that can be used for any locale.
+        A provider that generates data independently of the locale.
 
     key function
         A callable that transforms the result of a field after generation.
         Key functions are applied using the ``key`` parameter in field operations.
 
-        See :py:mod:`~mimesis.keys`
+        See :py:mod:`~mimesis.keys`.
 
     field handler
         A custom callable that generates data for a field. Field handlers accept
@@ -42,7 +42,7 @@ Glossary
         A context object passed to :meth:`~mimesis.schema.Schema.map`
         transformers that need more than the item itself. It exposes the
         current row index, schema seed, and shared run metadata set via
-        :meth:`~mimesis.schema.Schema.with_context` (for example tenant or
+        :meth:`~mimesis.schema.Schema.with_context` (for example, tenant or
         environment labels).
 
         See :py:class:`~mimesis.schema.SchemaContext` and the guide section

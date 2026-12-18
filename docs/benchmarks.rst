@@ -2,22 +2,20 @@
 Benchmarks
 ==========
 
-Mimesis is substantially faster and uses less peak memory than Faker on typical
-fake-data workloads. On a full suite of **47** comparable operations
-(``20,000`` timing iterations each, locale ``en``), Mimesis won **every**
-timing comparison, with an overall speedup of about **24×**.
+Mimesis was faster than Faker in all **47** operations we tested. We ran
+each operation **20,000** times with the ``en`` locale. The overall speedup
+was about **24×**.
 
-The same suite also measures peak allocation with ``tracemalloc`` while
-building batches of **50,000** values. Across those scenarios, Faker peaked
-about **1.22×** higher than Mimesis.
+We measured peak memory usage with ``tracemalloc`` while generating
+batches of **50,000** values. Across the four scenarios, the sum of the
+peaks was about **22%** higher for Faker than for Mimesis.
 
-Uniqueness is compared on shared identity-like fields (names, emails,
-usernames, phones, addresses, and URLs). On a batch of **100,000** values,
-Mimesis averages about **98.5%** unique values versus about **79%** for Faker.
+We also generated **100,000** values for each of six fields (full name,
+email address, username, phone number, address, and URL). On average,
+**98.5%** of the values were unique for Mimesis and **79%** for Faker.
 
 These numbers were recorded on a **MacBook Pro 14″** (Apple **M1 Pro**, **32 GB**
-RAM). Absolute timings and memory peaks vary by machine; relative gaps are what
-matter.
+RAM). Timings and peak memory usage vary by machine and Python version.
 
 Reproduce or refresh the numbers with the script in
 `benchmarks <https://github.com/lk-geimfari/mimesis/tree/master/benchmarks>`_.
@@ -25,37 +23,40 @@ Reproduce or refresh the numbers with the script in
 Timing
 ------
 
+Each row sums the average times for the operations in that category.
+Speedups are calculated before rounding.
+
 +---------------------------+---------------+---------------+---------------+
-| Category                  | Mimesis (avg) | Faker (avg)   | Speedup       |
+| Category                  | Mimesis       | Faker         | Speedup       |
 +===========================+===============+===============+===============+
-| Person                    | 0.012 µs      | 0.240 µs      | 19.74×        |
+| Person                    | 12 µs         | 240 µs        | 19.74×        |
 +---------------------------+---------------+---------------+---------------+
-| Address                   | 0.005 µs      | 0.148 µs      | 27.53×        |
+| Address                   | 5 µs          | 148 µs        | 27.53×        |
 +---------------------------+---------------+---------------+---------------+
-| Internet                  | 0.011 µs      | 0.211 µs      | 18.70×        |
+| Internet                  | 11 µs         | 211 µs        | 18.70×        |
 +---------------------------+---------------+---------------+---------------+
-| Datetime                  | 0.005 µs      | 0.023 µs      | 5.03×         |
+| Datetime                  | 5 µs          | 23 µs         | 5.03×         |
 +---------------------------+---------------+---------------+---------------+
-| Text                      | 0.003 µs      | 0.071 µs      | 26.23×        |
+| Text                      | 3 µs          | 71 µs         | 26.23×        |
 +---------------------------+---------------+---------------+---------------+
-| Finance                   | 0.001 µs      | 0.081 µs      | 69.07×        |
+| Finance                   | 1 µs          | 81 µs         | 69.07×        |
 +---------------------------+---------------+---------------+---------------+
-| Payment                   | 0.009 µs      | 0.025 µs      | 2.67×         |
+| Payment                   | 9 µs          | 25 µs         | 2.67×         |
 +---------------------------+---------------+---------------+---------------+
-| Code                      | 0.006 µs      | 0.020 µs      | 3.67×         |
+| Code                      | 6 µs          | 20 µs         | 3.67×         |
 +---------------------------+---------------+---------------+---------------+
-| Numeric                   | 0.001 µs      | 0.005 µs      | 4.60×         |
+| Numeric                   | 1 µs          | 5 µs          | 4.60×         |
 +---------------------------+---------------+---------------+---------------+
-| Generic                   | 0.013 µs      | 0.309 µs      | 22.91×        |
+| Generic                   | 13 µs         | 309 µs        | 22.91×        |
 +---------------------------+---------------+---------------+---------------+
-| Complex operations        | 0.220 µs      | 5.798 ms      | 26.39×        |
+| Complex operations        | 220 µs        | 5.798 ms      | 26.39×        |
 +---------------------------+---------------+---------------+---------------+
-| **Overall (47 ops)**      | **0.286 µs**  | **6.931 ms**  | **24.20×**    |
+| **Overall (47 ops)**      | **286 µs**    | **6.931 ms**  | **24.20×**    |
 +---------------------------+---------------+---------------+---------------+
 
-Notable single-operation speedups from the same run include
-:meth:`~mimesis.Person.full_name` (~27×), address (~34×), company name (~150×),
-and generating 100 names in one call (~27×).
+Mimesis generated full names about 27× faster than Faker, addresses about
+34× faster, and company names about 150× faster. Generating 100 names in
+one call was about 27× faster.
 
 Memory
 ------
@@ -75,7 +76,6 @@ Memory
 +------------------------------------+---------------+---------------+-----------------+
 
 Peaks are measured with Python’s ``tracemalloc`` for one batch run after a warm-up.
-Absolute values depend on interpreter and machine; the relative gap is what matters.
 
 Uniqueness
 ----------
@@ -99,6 +99,7 @@ run (no reseeding between values).
 | url           | 100,000     | 94.88%            | 46.88%          |
 +---------------+-------------+-------------------+-----------------+
 
-Across these 6 uniqueness comparisons, Mimesis averaged **98.53%** unique values
-versus **79.27%** for Faker (4 wins for Mimesis, 2 for Faker by tiny margins on
-``phone_number`` / ``address``).
+Across the six fields, Mimesis averaged **98.53%** unique values and
+Faker averaged **79.27%**. Mimesis had a higher percentage of unique values
+for four fields. Faker led on ``address``. For ``phone_number``, both
+percentages rounded to **100.00%**.

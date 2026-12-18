@@ -5,16 +5,15 @@ Installation
 Compatibility
 -------------
 
-Mimesis is compatible with Python version 3.10 or higher (including PyPy 3.10).
+Mimesis supports Python 3.10 and later, including PyPy 3.10.
 
-To work with Mimesis on Python versions 3.8 and 3.9, the final compatible
-version is Mimesis 11.1.0. Install this specific version to ensure compatibility.
+For Python 3.8 or 3.9, install Mimesis 11.1.0, the last compatible release.
 
 Dependencies
 ------------
 
-Mimesis has no hard dependencies, but you need to install `pytz` to add
-timezone support for some methods of the :class:`~mimesis.Datetime` provider.
+Mimesis has no required dependencies. Some :class:`~mimesis.Datetime` methods
+require ``pytz`` for time zone support.
 
 
 Install Mimesis
@@ -22,50 +21,48 @@ Install Mimesis
 
 .. note::
 
-    To prevent unintended upgrades, it is **highly advisable** to always specify
-    the version of mimesis that you are using by pinning it.
+    Pin the version of Mimesis in your project to prevent unintended upgrades.
 
     The latest version of Mimesis is:
 
     .. image:: https://img.shields.io/pypi/v/mimesis?color=bright-green
          :target: https://pypi.org/project/mimesis/
-         :alt: PyPi Version
+         :alt: PyPI version
 
-Within the pre-activated environment, use the following command to install Mimesis:
+Activate your virtual environment, then install Mimesis with pip.
 
 .. code-block:: sh
 
     (env) ➜ pip install mimesis
 
-Use the following command to install Mimesis in Jupyter Notebook:
+In a Jupyter notebook, run this command in a code cell.
 
 .. code-block:: sh
 
-    (env) ➜ ! pip install mimesis
+    %pip install mimesis
 
-Installation using *poetry* is pretty much the same:
+If you use Poetry, add Mimesis as a development dependency.
 
 .. code-block:: sh
 
     (env) ➜ poetry add --group dev mimesis
 
 
-If you want to work with the latest Mimesis code before it's released, install or
-update the code from the master branch:
+To try unreleased changes, install Mimesis from the ``master`` branch.
 
 .. code-block:: sh
 
     (env) ➜ git clone git@github.com:lk-geimfari/mimesis.git
     (env) ➜ cd mimesis/
-    (env) ➜ make install
+    (env) ➜ pip install .
 
 
 Optional Dependencies
 ---------------------
 
-To enable the ``factory_boy`` plugin, you need to install Mimesis with the corresponding extra, as shown below:
+To use the ``factory_boy`` plugin, install Mimesis with the ``factory`` extra.
 
 .. code-block:: sh
 
-    (env) ➜ poetry add --group dev mimesis[factory]
+    (env) ➜ poetry add --group dev 'mimesis[factory]'
 
