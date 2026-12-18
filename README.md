@@ -33,7 +33,7 @@
   <a href="https://mimesis.name/master/changelog.html">Changelog</a>
 </p>
 
-**Mimesis** ([/maɪˈmiːsəs/](https://mimesis.name/master/about.html#what-does-the-name-mean))
+**Mimesis** ([/mɪˈmiːsɪs, maɪ-/](https://mimesis.name/master/about.html#what-does-the-name-mean))
 is a Python library for generating realistic test data. Use it to populate
 test databases, mock API responses, and create JSON or XML fixtures.
 

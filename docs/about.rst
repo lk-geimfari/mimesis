@@ -37,7 +37,7 @@ actual customer records.
 What does the name mean?
 ------------------------
 
-Mimesis (`/maɪˈmiːsəs/ <https://en.wikipedia.org/wiki/Help:IPA/English>`_)
+Mimesis (`/mɪˈmiːsɪs, maɪ-/ <https://en.wikipedia.org/wiki/Help:IPA/English>`_)
 comes from the Ancient Greek μίμησις (*mīmēsis*), meaning “imitation” or
 “representation.” The word derives from μιμεῖσθαι (*mīmeisthai*),
 “to imitate.”
