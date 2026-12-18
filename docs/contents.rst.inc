@@ -1,46 +1,38 @@
-.. _contents:
+Contents
+--------
 
-Explore the documentation
--------------------------
+.. toctree::
+   :caption: Getting started
+   :maxdepth: 1
 
-.. container:: guide-index
+   installation
+   quickstart
+   locales
 
-   .. toctree::
-      :caption: Getting started
-      :maxdepth: 1
+.. toctree::
+   :caption: Guides
+   :maxdepth: 1
 
-      installation
-      quickstart
-      locales
+   providers
+   schema
+   relational
+   random_and_seed
+   factory_plugin
 
-   .. toctree::
-      :caption: Guides
-      :maxdepth: 1
+.. toctree::
+   :caption: Reference
+   :maxdepth: 1
 
-      providers
-      schema
-      relational
-      random_and_seed
-      factory_plugin
+   API Reference <api>
+   glossary
+   benchmarks
 
-   .. toctree::
-      :name: api reference
-      :caption: Reference
-      :maxdepth: 1
+.. toctree::
+   :caption: Project
+   :maxdepth: 1
 
-      API Reference <api>
-      glossary
-      benchmarks
-
-   .. toctree::
-      :name: additional-information
-      :caption: Project
-      :maxdepth: 1
-
-      about
-      changelog
-      additional-info
-
-.. _indices:
+   about
+   changelog
+   additional-info
 
 :ref:`genindex` · :ref:`search`
