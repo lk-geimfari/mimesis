@@ -105,6 +105,7 @@ Patches and Suggestions
 - `Boulea7 <https://github.com/Boulea7>`_
 - Mradul Singh `(bardrop)`_
 - `hemreduru <https://github.com/hemreduru>`_
+- `Chorispora <https://github.com/Chorispora>`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari

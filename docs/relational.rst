@@ -175,6 +175,11 @@ users, so the builder generates users first even if you list posts first.
 
     data = sb.create(posts=10, users=3)
 
+When several schemas can be generated first, the builder visits them in
+declaration order. This keeps seeded data reproducible across processes and
+keyword argument orders. Seeded results can differ from older versions that
+visited dependencies in an unspecified order.
+
 Lifecycle Helpers
 -----------------
 

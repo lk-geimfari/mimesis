@@ -299,6 +299,8 @@ class SchemaBuilder:
         :return: Topologically sorted list.
         :raises ValueError: If circular dependency detected.
         """
+        # Schemas share a random stream, so break ties by declaration order.
+        order = {name: i for i, name in enumerate(self._schemas)}
         result: list[str] = []
         visited: set[str] = set()
         visiting: set[str] = set()
@@ -311,14 +313,14 @@ class SchemaBuilder:
 
             visiting.add(name)
 
-            for dep in self._dependencies.get(name, set()):
+            for dep in sorted(self._dependencies[name], key=order.__getitem__):
                 visit(dep)
 
             visiting.remove(name)
             visited.add(name)
             result.append(name)
 
-        for name in names:
+        for name in sorted(names, key=order.__getitem__):
             visit(name)
 
         return result
