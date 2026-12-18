@@ -38,6 +38,7 @@ class Generic(BaseProvider):
 
     class Meta:
         name: t.Final[str]
+        auto_register: t.Final[bool]
 
     def __getattr__(self, attrname: str) -> t.Any: ...
     def __dir__(self) -> list[str]: ...

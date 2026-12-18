@@ -51,6 +51,7 @@ class Generic(BaseProvider):
         """
         attribute = object.__getattribute__(self, "_" + attrname)
         if inspect.isclass(attribute) and issubclass(attribute, BaseProvider):
+            instance: BaseProvider
             if issubclass(attribute, BaseDataProvider):
                 instance = attribute(self.locale, self.seed)
             else:

@@ -114,7 +114,7 @@ class Person(BaseDataProvider):
         :Example:
             Smith.
         """
-        surnames: t.Sequence[str] = self._extract(["surnames"])
+        surnames: list[str] | dict[str, list[str]] = self._extract(["surnames"])
 
         # Surnames separated by gender.
         if isinstance(surnames, dict):
@@ -395,7 +395,7 @@ class Person(BaseDataProvider):
         :Example:
             Russian
         """
-        nationalities: list[str] = self._extract(["nationality"])
+        nationalities: list[str] | dict[str, list[str]] = self._extract(["nationality"])
 
         # Separated by gender
         if isinstance(nationalities, dict):

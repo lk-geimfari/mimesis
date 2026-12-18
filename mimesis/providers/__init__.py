@@ -1,7 +1,7 @@
 """Contains all the available data providers."""
 
 from mimesis.providers.address import Address
-from mimesis.providers.base import BaseDataProvider, BaseProvider
+from mimesis.providers.base import BaseDataProvider, BaseProvider, ProviderRegistry
 from mimesis.providers.binaryfile import BinaryFile
 from mimesis.providers.choice import Choice
 from mimesis.providers.code import Code
@@ -30,7 +30,6 @@ __all__ = [
     # Base classes:
     "BaseProvider",
     "BinaryFile",
-    "Choice",
     "Choice",
     "Code",
     "Cryptographic",
