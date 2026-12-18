@@ -10,7 +10,7 @@ from mimesis.types import Seed
 __all__ = ["Generic"]
 
 class Generic(BaseProvider):
-    locale: Locale
+    locale: Locale | str
     # Locale-dependent providers
     person: providers.Person
     text: providers.Text
@@ -34,7 +34,7 @@ class Generic(BaseProvider):
     science: providers.Science
     transport: providers.Transport
 
-    def __init__(self, locale: Locale = ..., seed: Seed = ...) -> None: ...
+    def __init__(self, locale: Locale | str = ..., seed: Seed = ...) -> None: ...
 
     class Meta:
         name: t.Final[str]

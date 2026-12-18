@@ -23,13 +23,13 @@ class FactoryField(declarations.BaseDeclaration):
     but inside it has Mimesis generators.
     """
 
-    _default_locale: ClassVar[Locale] = Locale.EN
+    _default_locale: ClassVar[Locale | str] = Locale.EN
     _cached_instances: ClassVar[dict[str, Field]] = {}
 
     def __init__(
         self,
         field: str,
-        locale: Locale | None = None,
+        locale: Locale | str | None = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -75,7 +75,7 @@ class FactoryField(declarations.BaseDeclaration):
 
     @classmethod
     @contextmanager
-    def override_locale(cls, locale: Locale) -> Iterator[None]:
+    def override_locale(cls, locale: Locale | str) -> Iterator[None]:
         """
         Overrides unspecified locales.
 
@@ -89,7 +89,7 @@ class FactoryField(declarations.BaseDeclaration):
     @classmethod
     def _get_cached_instance(
         cls,
-        locale: Locale | None = None,
+        locale: Locale | str | None = None,
         field_handlers: RegisterableFieldHandlers | None = None,
     ) -> Field:
         """Returns a cached instance.

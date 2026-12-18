@@ -55,7 +55,7 @@ class BaseField:
 
     def __init__(
         self,
-        locale: Locale = Locale.DEFAULT,
+        locale: Locale | str = Locale.DEFAULT,
         seed: Seed = MissingSeed,
     ) -> None:
         """Base class for fields.
@@ -361,7 +361,7 @@ class Fieldset(BaseField):
 
     def __init__(
         self,
-        locale: Locale = Locale.DEFAULT,
+        locale: Locale | str = Locale.DEFAULT,
         seed: Seed = MissingSeed,
         **kwargs: Any,
     ) -> None:

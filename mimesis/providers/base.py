@@ -177,7 +177,7 @@ class BaseDataProvider(BaseProvider):
 
     def __init__(
         self,
-        locale: Locale = Locale.DEFAULT,
+        locale: Locale | str = Locale.DEFAULT,
         seed: Seed = MissingSeed,
         *args: t.Any,
         **kwargs: t.Any,
@@ -196,7 +196,7 @@ class BaseDataProvider(BaseProvider):
         self._setup_locale(locale)
         self._load_dataset()
 
-    def _setup_locale(self, locale: Locale = Locale.DEFAULT) -> None:
+    def _setup_locale(self, locale: Locale | str = Locale.DEFAULT) -> None:
         """Set up locale after pre-check.
 
         :param locale: Locale.
@@ -277,7 +277,7 @@ class BaseDataProvider(BaseProvider):
         # noinspection PyTypeChecker
         return self.locale
 
-    def _override_locale(self, locale: Locale = Locale.DEFAULT) -> None:
+    def _override_locale(self, locale: Locale | str = Locale.DEFAULT) -> None:
         """Overrides the current locale with the given one.
 
         Loads data for the new locale.
@@ -291,7 +291,7 @@ class BaseDataProvider(BaseProvider):
     @contextlib.contextmanager
     def override_locale(
         self,
-        locale: Locale,
+        locale: Locale | str,
     ) -> t.Generator[Self, None, None]:
         """Context manager that allows overriding current locale.
 

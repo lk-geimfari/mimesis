@@ -65,7 +65,7 @@ class SchemaBuilder:
 
     def __init__(
         self,
-        locale: Locale = Locale.DEFAULT,
+        locale: Locale | str = Locale.DEFAULT,
         seed: Seed = MissingSeed,
     ) -> None:
         """Initialize the SchemaBuilder.

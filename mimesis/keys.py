@@ -40,7 +40,7 @@ __all__ = [
 ]
 
 
-def romanize(locale: Locale) -> Callable[[str], str]:
+def romanize(locale: Locale | str) -> Callable[[str], str]:
     """Create a closure function to romanize a given string in the specified locale.
 
     Supported locales are:
