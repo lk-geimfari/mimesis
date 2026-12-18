@@ -1,3 +1,5 @@
+:description: Browse Mimesis providers, methods, schema generators, key functions, and enums.
+
 .. _api-reference:
 
 ===
@@ -49,6 +51,13 @@ BaseDataProvider
 .. autoclass:: mimesis.providers.BaseDataProvider
    :members:
    :special-members: __init__
+
+
+ProviderRegistry
+----------------
+
+.. autoclass:: mimesis.providers.base.ProviderRegistry
+   :members:
 
 
 Generic Providers
@@ -256,6 +265,20 @@ SchemaRef
 .. autoclass:: mimesis.builder.SchemaRef
    :members:
    :special-members: __init__, __call__
+
+
+Schema reference types
+----------------------
+
+.. autoclass:: mimesis.builder.resolver.LazyField
+
+.. autoclass:: mimesis.builder.resolver.LazyChoice
+
+.. autoclass:: mimesis.builder.resolver.LazyWeightedChoice
+
+.. autoclass:: mimesis.builder.resolver.SchemaRefProxy
+
+.. autoclass:: mimesis.builder.resolver.NestedSchema
 
 
 Enums

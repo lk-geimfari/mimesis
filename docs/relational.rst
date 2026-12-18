@@ -1,3 +1,5 @@
+:description: Generate related records with foreign keys and nested documents using SchemaBuilder.
+
 .. _relational_data_generation:
 
 ==========================

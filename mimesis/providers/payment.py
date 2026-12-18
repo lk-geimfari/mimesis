@@ -168,7 +168,6 @@ class Payment(BaseProvider):
         """Generates a random credit card owner.
 
         :param gender: Gender of the card owner.
-        :type gender: Gender enum.
         :return:
         """
         return {

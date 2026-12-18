@@ -390,7 +390,7 @@ class TimestampFormat(Enum):
 class EmojiCategory(Enum):
     """Provides emoji categories.
 
-    An argument for :meth:`~mimesis.Internet.emoji()`.
+    An argument for :meth:`~mimesis.Text.emoji()`.
     """
 
     DEFAULT = "smileys_and_emotion"

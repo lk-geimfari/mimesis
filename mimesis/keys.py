@@ -289,7 +289,7 @@ def suffix(text: str) -> Callable[[str], str]:
 def hash_with(algorithm: str = "sha256") -> Callable[[str], str]:
     """Return a function that hashes a string using the given algorithm.
 
-    Supported algorithms are those available in :mod:`hashlib.algorithms_available`.
+    Supported algorithms are those available in :data:`hashlib.algorithms_available`.
 
     Example:
         >>> field("password", key=hash_with("sha1"))

@@ -1,4 +1,4 @@
-sphinx==7.2.6
+sphinx==7.4.7
 sphinx-copybutton==0.5.2
-sphinx-autodoc-typehints==1.23.0
+sphinx-autodoc-typehints==1.25.3
 furo==2025.12.19

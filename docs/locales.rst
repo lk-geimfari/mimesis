@@ -1,3 +1,5 @@
+:description: Browse supported locales and learn how to switch languages and regions.
+
 .. _locale:
 
 Locales

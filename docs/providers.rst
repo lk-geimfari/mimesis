@@ -1,3 +1,5 @@
+:description: Choose a data provider, use Generic, or define a custom provider for your own data.
+
 .. _providers:
 
 Data Providers
@@ -191,7 +193,7 @@ Extra keyword arguments (except ``seed``, which is always taken from
     # 'Goodbye!'
 
 Attach several providers at once with
-:meth:`~mimesis.providers.generic.Generic.add_providers`:
+:meth:`~mimesis.Generic.add_providers`:
 
 .. code-block:: python
 
@@ -336,7 +338,7 @@ Instantiate it directly:
     'value2'
 
 Or attach it to ``Generic``. Pass ``locale=`` explicitly —
-:meth:`~mimesis.providers.generic.Generic.add_provider` does **not** copy
+:meth:`~mimesis.Generic.add_provider` does **not** copy
 ``Generic.locale`` into the provider:
 
 .. code-block:: python

@@ -1,3 +1,5 @@
+:description: Build structured records with Field, Fieldset, and Schema. Transform values and export datasets.
+
 .. _structured_data_generation:
 
 ==========================

@@ -1,3 +1,5 @@
+:description: Install Mimesis for Python with pip or Poetry and configure optional dependencies.
+
 ============
 Installation
 ============
@@ -37,7 +39,7 @@ Activate your virtual environment, then install Mimesis with pip.
 
 In a Jupyter notebook, run this command in a code cell.
 
-.. code-block:: sh
+.. code-block:: text
 
     %pip install mimesis
 

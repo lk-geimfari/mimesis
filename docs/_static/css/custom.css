@@ -1,126 +1,159 @@
-/* Mimesis docs — Furo theme refinements
- *
- * Fonts:
- *   body  → Source Sans 3 (highly readable for prose/docs)
- *   code  → Fira Code (as used by many modern developer docs)
- */
-
-@import url("https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap");
-
-:root {
-  --mimesis-radius: 10px;
-  --mimesis-code-radius: 12px;
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
 }
 
-/* Keep visited links on-brand (avoid default purple); no underlines */
-a:link,
-a:visited,
-a:hover,
-a:active,
-a.reference:link,
-a.reference:visited,
-a.reference:hover,
-a.reference:active,
-a.muted-link:link,
-a.muted-link:visited,
-a.muted-link:hover {
-  color: var(--color-brand-content);
-  text-decoration: none !important;
-  text-decoration-color: transparent !important;
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-latin-wght-italic.woff2") format("woff2");
 }
 
-a:hover,
-a:visited:hover,
-a.reference:hover,
-a.reference:visited:hover,
-a.muted-link:hover {
-  color: var(--color-brand-primary);
+@font-face {
+  font-family: "Source Sans 3";
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../fonts/source-sans-3-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-article {
-  max-width: 52rem;
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/fira-code-latin-wght-normal.woff2") format("woff2");
 }
 
-p,
-li {
-  line-height: 1.7;
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/fira-code-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  letter-spacing: -0.015em;
+article p, article li {
+  line-height: 1.6;
+}
+
+article :is(h1, h2, h3, h4) {
+  letter-spacing: -0.02em;
   font-weight: 650;
+  text-wrap: balance;
 }
 
-/* Inline + block code */
-code.literal,
-span.pre {
-  font-family: "Fira Code", ui-monospace, monospace !important;
-  font-size: 0.88em;
-  font-variant-ligatures: contextual;
-  border-radius: 5px;
-  padding: 0.12em 0.38em;
+article a.reference {
+  text-underline-offset: 0.18em;
 }
 
-div[class*="highlight-"] {
-  border-radius: var(--mimesis-code-radius);
-  overflow: hidden;
+:focus-visible {
+  outline: 2px solid var(--color-brand-content);
+  outline-offset: 3px;
+}
+
+article code.literal {
+  font-size: 0.9em;
+  padding: 0.08em 0.3em;
+  border-radius: 4px;
 }
 
 div.highlight {
-  border-radius: var(--mimesis-code-radius);
+  border-radius: 9px;
   border: 1px solid var(--color-background-border);
 }
 
 div.highlight pre {
-  font-family: "Fira Code", ui-monospace, monospace !important;
-  padding: 1.15rem 1.3rem;
-  line-height: 1.55;
-  font-size: 0.86rem;
-  font-variant-ligatures: contextual;
+  padding: 1rem 1.1rem;
+  font-size: 0.875rem;
+  border-radius: inherit;
 }
 
-/* API signatures */
-dl.py {
-  margin: 1.5rem 0;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--color-background-border);
-  border-radius: var(--mimesis-radius);
+article .highlight .go {
+  color: var(--color-foreground-secondary);
+}
+
+.highlight-python { --language: "Python"; }
+.highlight-pycon { --language: "Python console"; }
+.highlight-sh, .highlight-bash { --language: "Shell"; }
+.highlight-json { --language: "JSON"; }
+
+div.highlight::before {
+  content: var(--language, none);
+  display: block;
+  padding: 0.55rem 1.1rem;
+  font: 600 0.78rem var(--font-stack);
+  color: var(--color-foreground-secondary);
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-background-border);
+}
+
+div.highlight button.copybtn {
+  opacity: 0.9;
+  top: 0.4rem;
+  right: 0.55rem;
+}
+
+div.highlight:hover button.copybtn,
+div.highlight button.copybtn:focus-visible {
+  opacity: 1;
+}
+
+dl.py > dt.sig {
   background: var(--color-background-secondary);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+  text-indent: 0;
+  scroll-margin-top: 4rem;
 }
 
-dl.py > dt {
-  font-family: "Fira Code", ui-monospace, monospace;
-  font-size: 0.92em;
-  font-weight: 500;
+#api .sig .viewcode-link {
+  width: auto;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
 }
 
-dl.py > dd {
-  margin-top: 0.75rem;
+@media (max-width: 40rem) {
+  #api .sig .viewcode-link {
+    display: inline-block;
+    float: none;
+  }
 }
 
-dl.py.class > dt,
-dl.py.function > dt,
-dl.py.method > dt,
-dl.py.exception > dt {
-  padding-bottom: 0.4rem;
-  border-bottom: 1px dashed var(--color-background-border);
+#api dl.py > dd {
+  margin: 0.6rem 0 1.5rem 0.9rem;
+}
+
+dl.py dl.py > dt.sig {
+  border-top: 1px solid var(--color-background-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.9rem 0 0;
+}
+
+#api dl.py dl.py > dd {
+  margin-left: 0;
+}
+
+dl.py > dt.sig:target {
+  background: var(--color-highlight-on-target);
 }
 
 .admonition {
-  border-radius: var(--mimesis-radius);
+  border-radius: 8px;
 }
 
 table.docutils {
-  border-radius: var(--mimesis-radius);
-  overflow: hidden;
-  border-collapse: separate;
-  border-spacing: 0;
   width: 100%;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
 }
 
 table.docutils th {
@@ -130,7 +163,31 @@ table.docutils th {
 
 table.docutils td,
 table.docutils th {
-  padding: 0.65rem 0.85rem;
+  padding: 0.55rem 0.75rem;
+}
+
+#supported-locales table :is(td, th) {
+  white-space: nowrap;
+}
+
+#benchmarks table :is(td, th):not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sidebar-tree .reference:not(.current):not(:hover) {
+  color: var(--color-foreground-secondary);
+}
+
+.sidebar-tree .caption {
+  letter-spacing: 0.07em;
+  margin-top: 1rem;
+}
+
+.sidebar-tree .current-page > .reference {
+  color: var(--color-brand-content);
+  background: var(--color-sidebar-item-background--hover);
+  box-shadow: inset 3px 0 var(--color-brand-primary);
 }
 
 /* Sidebar extras */
@@ -173,24 +230,56 @@ table.docutils th {
   background: var(--color-sidebar-item-background--hover);
 }
 
-.sidebar-brand img,
-.sidebar-logo {
-  max-width: 70%;
-  height: auto;
+#mimesis-fake-data-generator > h1 + p {
+  font-size: 1.18rem;
+  line-height: 1.5;
 }
 
-button.copybtn {
-  opacity: 0.5;
-  transition: opacity 0.15s ease;
+.start-links p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1.35rem 0 2rem;
 }
 
-div.highlight:hover button.copybtn,
-button.copybtn:focus {
-  opacity: 1;
+.start-links a.reference {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: 7px;
+  color: var(--color-foreground-primary);
+  text-decoration: none;
+  font-weight: 600;
 }
 
-dt:target,
-span.highlighted {
-  background: var(--color-highlight-on-target);
-  border-radius: 4px;
+.start-links a:first-child {
+  background: var(--color-brand-content);
+  border-color: var(--color-brand-content);
+  color: var(--color-background-primary);
+}
+
+.start-links a:hover {
+  border-color: var(--color-brand-content);
+  text-decoration: underline;
+}
+
+.guide-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.guide-index .toctree-wrapper {
+  border-top: 1px solid var(--color-background-border);
+}
+
+.guide-index .caption {
+  font-weight: 650;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.guide-index ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }

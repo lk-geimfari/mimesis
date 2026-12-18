@@ -1,3 +1,5 @@
+:description: Learn how to generate names, email addresses, and dates with Mimesis providers.
+
 ==========
 Quickstart
 ==========

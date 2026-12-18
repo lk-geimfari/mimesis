@@ -1,49 +1,46 @@
-Contents
---------
+.. _contents:
 
-Learn how to install Mimesis, generate data, and customize providers and schemas.
+Explore the documentation
+-------------------------
 
-.. toctree::
-   :maxdepth: 2
+.. container:: guide-index
 
-   about
-   benchmarks
-   installation
-   quickstart
-   locales
-   providers
-   schema
-   relational
-   random_and_seed
-   factory_plugin
+   .. toctree::
+      :caption: Getting started
+      :maxdepth: 1
 
+      installation
+      quickstart
+      locales
 
-API Reference
--------------
+   .. toctree::
+      :caption: Guides
+      :maxdepth: 1
 
-Look up a function, class, or method in the API reference.
+      providers
+      schema
+      relational
+      random_and_seed
+      factory_plugin
 
-.. toctree::
-   :maxdepth: 2
+   .. toctree::
+      :name: api reference
+      :caption: Reference
+      :maxdepth: 1
 
-   api
-   glossary
+      API Reference <api>
+      glossary
+      benchmarks
 
+   .. toctree::
+      :name: additional-information
+      :caption: Project
+      :maxdepth: 1
 
-Additional Information
-----------------------
+      about
+      changelog
+      additional-info
 
-See the license, list of contributors, disclaimer, and changelog.
+.. _indices:
 
-.. toctree::
-   :maxdepth: 1
-
-   additional-info
-   changelog
-
-
-Indices
--------
-
-* :ref:`genindex`
-* :ref:`search`
+:ref:`genindex` · :ref:`search`
