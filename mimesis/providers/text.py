@@ -112,14 +112,14 @@ class Text(BaseDataProvider):
         return self.random.choice(colors)
 
     @staticmethod
-    def _hex_to_rgb(color: str) -> tuple[int, ...]:
+    def _hex_to_rgb(color: str) -> tuple[int, int, int]:
         """Converts hex color to RGB format.
 
         :param color: Hex color.
         :return: RGB tuple.
         """
         color = color.lstrip("#") if color.startswith("#") else color
-        return tuple(int(color[i : i + 2], 16) for i in (0, 2, 4))
+        return int(color[:2], 16), int(color[2:4], 16), int(color[4:6], 16)
 
     def hex_color(self, safe: bool = False) -> str:
         """Generates a random HEX color.
@@ -135,7 +135,7 @@ class Text(BaseDataProvider):
 
         return f"#{self.random.randint(0x000000, 0xFFFFFF):06x}"
 
-    def rgb_color(self, safe: bool = False) -> tuple[int, ...]:
+    def rgb_color(self, safe: bool = False) -> tuple[int, int, int]:
         """Generates a random RGB color tuple.
 
         :param safe: Get safe RGB tuple.

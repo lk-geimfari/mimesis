@@ -12,7 +12,7 @@ from mimesis import random as _random
 from mimesis.constants import DATADIR, LOCALE_SEP
 from mimesis.exceptions import NonEnumerableError
 from mimesis.locales import Locale, validate_locale
-from mimesis.types import JSON, MissingSeed, Seed
+from mimesis.types import JSON, MissingSeed, Seed, Self
 
 
 __all__ = ["BaseDataProvider", "BaseProvider", "ProviderRegistry"]
@@ -292,7 +292,7 @@ class BaseDataProvider(BaseProvider):
     def override_locale(
         self,
         locale: Locale,
-    ) -> t.Generator["BaseDataProvider", None, None]:
+    ) -> t.Generator[Self, None, None]:
         """Context manager that allows overriding current locale.
 
         Temporarily overrides current locale for

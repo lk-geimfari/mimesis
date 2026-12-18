@@ -9,7 +9,7 @@ import base64
 import hashlib
 import re
 from collections.abc import Callable, Iterable
-from typing import Any
+from typing import Any, Protocol
 
 from mimesis.datasets import COMMON_LETTERS, ROMANIZATION_DICT
 from mimesis.locales import Locale, validate_locale
@@ -367,8 +367,8 @@ def redact(replacement: str = "[REDACTED]") -> Callable[[Any], str]:
     return key
 
 
-def join(sep: str = ", ") -> Callable[[list[Any]], str]:
-    """Join list items with separator.
+def join(sep: str = ", ") -> Callable[[Iterable[object]], str]:
+    """Join items from an iterable with a separator.
 
     Example:
         >>> field("words", quantity=3, key=join(" | "))
@@ -379,7 +379,7 @@ def join(sep: str = ", ") -> Callable[[list[Any]], str]:
     :raises TypeError: If the result is not iterable.
     """
 
-    def key(v: Iterable[Any]) -> str:
+    def key(v: Iterable[object]) -> str:
         if not isinstance(v, Iterable):
             raise TypeError(f"join() requires an iterable, got {type(v).__name__}")
         return sep.join(str(item) for item in v)
@@ -433,7 +433,11 @@ def _call_key_func(
         return func(result)  # type: ignore[call-arg]
 
 
-def pipe(*functions: KeyFunc) -> KeyFunc:
+class _Pipe(Protocol):
+    def __call__(self, result: Any, random: Random | None = None) -> Any: ...
+
+
+def pipe(*functions: KeyFunc) -> _Pipe:
     """Pipe multiple key functions together.
 
     Example:
@@ -442,6 +446,7 @@ def pipe(*functions: KeyFunc) -> KeyFunc:
 
     :param functions: Key functions to pipe together.
     :return: A closure that applies all functions in sequence.
+    :rtype: Callable accepting a value and an optional ``Random`` instance.
     """
 
     def key(result: Any, random: Random | None = None) -> Any:

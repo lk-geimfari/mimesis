@@ -7,11 +7,15 @@ but are frequently used in this project.
 
 import random as random_module
 import typing as t
+from enum import Enum
 
 from mimesis.types import MissingSeed, Seed
 
 
 __all__ = ["Random", "random"]
+
+_K = t.TypeVar("_K")
+_E = t.TypeVar("_E", bound=Enum)
 
 #: Different plugins (like `pytest-randomly`)
 #: can set custom values to a global seed,
@@ -98,12 +102,12 @@ class Random(random_module.Random):
         """Generate n random bytes."""
         return self.getrandbits(n * 8).to_bytes(n, "little")
 
-    def weighted_choice(self, choices: dict[t.Any, float]) -> t.Any:
+    def weighted_choice(self, choices: t.Mapping[_K, float]) -> _K:
         """Returns a random element according to the specified weights.
 
-        :param choices: A dictionary where keys are choices and values are weights.
+        :param choices: A mapping where keys are choices and values are weights.
         :raises ValueError: If choices are empty.
-        :return: Random key from dictionary.
+        :return: Random key from the mapping.
         """
         if not choices:
             raise ValueError("Choices cannot be empty.")
@@ -112,11 +116,11 @@ class Random(random_module.Random):
         weights = list(choices.values())
         return self.choices(population, weights=weights, k=1)[0]
 
-    def choice_enum_item(self, enum: t.Any) -> t.Any:
-        """Get random value of enum object.
+    def choice_enum_item(self, enum: type[_E]) -> _E:
+        """Get a random enum member.
 
-        :param enum: Enum object.
-        :return: Random value of enum.
+        :param enum: Enum class.
+        :return: Random member of the enum.
         """
         return self.choice(list(enum))
 

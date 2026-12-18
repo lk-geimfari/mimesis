@@ -6,8 +6,9 @@ import json
 import pickle
 import re
 from collections.abc import Callable, Iterator, Sequence
+from os import PathLike
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from mimesis.exceptions import (
     AliasesTypeError,
@@ -22,7 +23,7 @@ from mimesis.locales import Locale
 from mimesis.providers.base import BaseProvider
 from mimesis.providers.generic import Generic
 from mimesis.random import Random
-from mimesis.types import JSON, CallableSchema, Key, MissingSeed, Seed
+from mimesis.types import JSON, CallableSchema, Key, MissingSeed, Seed, Self
 
 
 __all__ = [
@@ -42,6 +43,8 @@ FieldCache = dict[str, Callable[..., Any]]
 RegisterableFieldHandler = tuple[str, FieldHandler]
 RegisterableFieldHandlers = Sequence[RegisterableFieldHandler]
 SchemaTransformer = Callable[[JSON], JSON] | Callable[[JSON, "SchemaContext"], JSON]
+
+_Handler = TypeVar("_Handler", bound=FieldHandler)
 
 
 class BaseField:
@@ -237,9 +240,7 @@ class BaseField:
         if field_name not in self._handlers:
             self._handlers[field_name] = field_handler
 
-    def handle(
-        self, field_name: str | None = None
-    ) -> Callable[[FieldHandler], FieldHandler]:
+    def handle(self, field_name: str | None = None) -> Callable[[_Handler], _Handler]:
         """Decorator for registering a custom field handler.
 
         You can use this decorator only for functions,
@@ -252,7 +253,7 @@ class BaseField:
         :return: Decorator.
         """
 
-        def decorator(field_handler: FieldHandler) -> FieldHandler:
+        def decorator(field_handler: _Handler) -> _Handler:
             _field_name = field_name or field_handler.__name__
             self.register_handler(_field_name, field_handler)
             return field_handler
@@ -490,7 +491,7 @@ class Schema:
 
         return item
 
-    def map(self, fn: SchemaTransformer) -> "Schema":
+    def map(self, fn: SchemaTransformer) -> Self:
         """Transform each generated item.
 
         :param fn: Function to transform items.
@@ -500,7 +501,7 @@ class Schema:
         self._transformers.append(fn)
         return self
 
-    def with_context(self, **kwargs: Any) -> "Schema":
+    def with_context(self, **kwargs: Any) -> Self:
         """Add custom context data.
 
         :param kwargs: Custom context values.
@@ -509,7 +510,7 @@ class Schema:
         self._custom_context.update(kwargs)
         return self
 
-    def to_csv(self, file_path: str, **kwargs: Any) -> None:
+    def to_csv(self, file_path: str | PathLike[str], **kwargs: Any) -> None:
         """Export a schema as a CSV file.
 
         :param file_path: The file path.
@@ -524,7 +525,7 @@ class Schema:
             dict_writer.writeheader()
             dict_writer.writerows(data)
 
-    def to_json(self, file_path: str, **kwargs: Any) -> None:
+    def to_json(self, file_path: str | PathLike[str], **kwargs: Any) -> None:
         """Export a schema as a JSON file.
 
         :param file_path: File path.
@@ -533,7 +534,7 @@ class Schema:
         with Path(file_path).open("w", encoding="utf-8") as fp:
             json.dump(self.create(), fp, **kwargs)
 
-    def to_pickle(self, file_path: str, **kwargs: Any) -> None:
+    def to_pickle(self, file_path: str | PathLike[str], **kwargs: Any) -> None:
         """Export a schema as the pickled representation of the object to the file.
 
         :param file_path: The file path.

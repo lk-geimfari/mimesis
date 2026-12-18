@@ -13,9 +13,19 @@ If any of the following statements is true, move the type to this file:
 """
 
 import datetime
+import sys
 from collections.abc import Callable
 from decimal import Decimal
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final, TypeVar
+
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+elif TYPE_CHECKING:
+    from typing_extensions import Self
+else:
+    # Keep get_type_hints() usable on Python 3.10 without typing_extensions.
+    Self = TypeVar("Self")
 
 
 __all__ = [
@@ -30,6 +40,7 @@ __all__ = [
     "MissingSeed",
     "Number",
     "Seed",
+    "Self",
     "Time",
     "Timestamp",
 ]

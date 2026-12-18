@@ -447,7 +447,7 @@ class Internet(BaseProvider):
         """
         return self.random.choice(PUBLIC_DNS)
 
-    def http_response_headers(self) -> dict[str, t.Any]:
+    def http_response_headers(self) -> dict[str, str | int]:
         """Generates random HTTP response headers.
 
         The following headers are included:
@@ -506,7 +506,7 @@ class Internet(BaseProvider):
             "Strict-Transport-Security": f"max-age={max_age}",
         }
 
-    def http_request_headers(self) -> dict[str, t.Any]:
+    def http_request_headers(self) -> dict[str, str | int]:
         """Generates random HTTP request headers.
 
         The following headers are included:
