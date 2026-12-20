@@ -86,6 +86,27 @@ class TestFinance:
         assert result >= Decimal("100.00")
         assert result <= Decimal("1999.99")
 
+    @pytest.mark.parametrize("method", ["price", "price_in_btc"])
+    @pytest.mark.parametrize(
+        "minimum, maximum, seed, expected",
+        [
+            (1.001, 1.01, 1, "1.01"),
+            (-1.01, -1.001, 0, "-1.01"),
+            (-0.009, 0.009, 1, "0"),
+        ],
+    )
+    def test_decimal_price_bounds(self, method, minimum, maximum, seed, expected):
+        price = getattr(Finance(seed=seed), method)
+        assert price(minimum, maximum, precision=2, as_decimal=True) == Decimal(
+            expected
+        )
+
+    @pytest.mark.parametrize("method", ["price", "price_in_btc"])
+    def test_decimal_price_without_representable_value(self, _finance, method):
+        price = getattr(_finance, method)
+        with pytest.raises(ValueError):
+            price(1.001, 1.009, precision=2, as_decimal=True)
+
     @pytest.mark.parametrize(
         "minimum, maximum",
         [
