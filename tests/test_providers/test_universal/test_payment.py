@@ -80,6 +80,10 @@ class TestPayment:
         assert int(year) > current_year
         assert int(year) <= current_year + 10
 
+    def test_expiration_date_one_digit_year(self, payment):
+        result = payment.credit_card_expiration_date(minimum=5, maximum=5)
+        assert re.fullmatch(r"\d{2}/05", result)
+
     def test_cid(self, payment):
         result = payment.cid()
 
