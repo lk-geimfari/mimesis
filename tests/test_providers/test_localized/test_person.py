@@ -219,6 +219,32 @@ class TestPerson:
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
     @pytest.mark.parametrize(
+        "locale, pattern",
+        [
+            (Locale.AR_JO, r"\+962(7[789]\d{7}|6\d{7})"),
+            (Locale.AR_KW, r"(\+965)?[29]\d{7}"),
+            (Locale.AR_OM, r"(\+968)?[279]\d{7}"),
+            (Locale.AR_QA, r"(\+974)?[45]\d{7}"),
+            (Locale.AR_TN, r"(\+216)?[259]\d{7}"),
+            (Locale.AR_YE, r"(\+967|0)(7\d{8}|1\d{6})"),
+            (Locale.DA, r"(\+45)?\d{8}"),
+            (Locale.ES_MX, r"(\+52)?\d{10}"),
+            (Locale.ET, r"(\+?372)?\d{8}"),
+            (Locale.FA, r"(\+98|0)\d{10}"),
+            (Locale.HR, r"\+385\d{8,9}"),
+            (Locale.HU, r"\+36\d{8,9}"),
+            (Locale.NO, r"(\+47)?\d{8}"),
+            (Locale.PT, r"\+351\d{9}"),
+            (Locale.SK, r"\+421\d{9}"),
+        ],
+    )
+    def test_telephone_length(self, locale, pattern):
+        person = Person(locale)
+        for mask in person._dataset["telephone_fmt"]:
+            number = re.sub(r"[^+\d]", "", person.telephone(mask))
+            assert re.fullmatch(pattern, number), mask
+
+    @pytest.mark.parametrize(
         "gender",
         [
             Gender.FEMALE,
