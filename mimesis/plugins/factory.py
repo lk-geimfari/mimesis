@@ -83,8 +83,10 @@ class FactoryField(declarations.BaseDeclaration):
         """
         old_locale = cls._default_locale
         cls._default_locale = locale
-        yield
-        cls._default_locale = old_locale
+        try:
+            yield
+        finally:
+            cls._default_locale = old_locale
 
     @classmethod
     def _get_cached_instance(

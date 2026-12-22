@@ -1,6 +1,7 @@
 import string
 
 import factory
+import pytest
 from pytest_factoryboy import register
 
 from mimesis.locales import Locale
@@ -62,3 +63,11 @@ def test_data_with_override_defined_locale(person_factory):
     for russian_letter in person.full_name_ru:
         # Keyword locale has a priority over override:
         assert russian_letter not in string.ascii_letters
+
+
+def test_override_locale_is_restored_after_exception(person_factory):
+    with pytest.raises(ValueError), FactoryField.override_locale(Locale.RU):
+        raise ValueError
+
+    for letter in person_factory().full_name_en:
+        assert letter in string.ascii_letters
