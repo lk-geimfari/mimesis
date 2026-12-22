@@ -355,10 +355,12 @@ class Internet(BaseProvider):
         """
 
         def pick_unique_words(quantity: int = 5) -> list[str]:
-            words: set[str] = set()
+            # The order of a set depends on PYTHONHASHSEED, a dict keeps the
+            # order in which the words were picked.
+            words: dict[str, None] = {}
 
             while len(words) != quantity:
-                words.add(self._text.word())
+                words[self._text.word()] = None
 
             return list(words)
 
