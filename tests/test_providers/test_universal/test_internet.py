@@ -1,4 +1,7 @@
+import os
 import re
+import subprocess
+import sys
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 
 import pytest
@@ -417,6 +420,25 @@ class TestSeededInternet:
     @pytest.fixture
     def i2(self, seed):
         return Internet(seed=seed)
+
+    def test_query_parameters_independent_of_hash_seed(self):
+        code = """
+from mimesis import Internet
+
+net = Internet(seed=42)
+print(net.query_parameters(10))
+print(net.query_string(10))
+"""
+        results = []
+        for hash_seed in ("1", "2", "3"):
+            result = subprocess.run(  # noqa: S603 - fixed script, no user input
+                [sys.executable, "-c", code],
+                env={**os.environ, "PYTHONHASHSEED": hash_seed},
+                capture_output=True,
+                check=True,
+            )
+            results.append(result.stdout)
+        assert results[0] == results[1] == results[2]
 
     def test_http_request_headers(self, i1, i2):
         r1 = i1.http_request_headers()
