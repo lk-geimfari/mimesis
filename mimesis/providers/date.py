@@ -20,6 +20,14 @@ from mimesis.types import Date, DateTime, Time, Timestamp
 __all__ = ["Datetime"]
 
 
+def _datetime_window(days: int, seconds: int | None) -> timedelta:
+    """Resolve the explicit seconds override and require a usable window."""
+    window = timedelta(seconds=seconds) if seconds is not None else timedelta(days=days)
+    if window < timedelta(seconds=1):
+        raise ValueError("The datetime window must be at least one second")
+    return window
+
+
 class Datetime(BaseDataProvider):
     """Class for generating data related to the date and time."""
 
@@ -319,10 +327,11 @@ class Datetime(BaseDataProvider):
         :param seconds: Maximum number of seconds in the future (overrides days).
         :param timezone: Set custom timezone (pytz required).
         :return: A datetime object between now and the specified time in the future.
+        :raises ValueError: If the requested window is shorter than one second.
         """
         now = datetime.now(datetime_timezone.utc if timezone else None)
         start_dt = now + timedelta(seconds=1)
-        window = timedelta(seconds=seconds) if seconds else timedelta(days=days)
+        window = _datetime_window(days, seconds)
         end_dt = now + window
         delta_seconds = self.random.randint(0, int((end_dt - start_dt).total_seconds()))
         result = start_dt + timedelta(seconds=delta_seconds)
@@ -359,9 +368,10 @@ class Datetime(BaseDataProvider):
         :param seconds: Maximum number of seconds in the past (overrides days).
         :param timezone: Set custom timezone (pytz required).
         :return: A datetime object between the specified time ago and now.
+        :raises ValueError: If the requested window is shorter than one second.
         """
         now = datetime.now(datetime_timezone.utc if timezone else None)
-        window = timedelta(seconds=seconds) if seconds else timedelta(days=days)
+        window = _datetime_window(days, seconds)
         start_dt = now - window
         end_dt = now - timedelta(seconds=1)
         delta_seconds = self.random.randint(0, int((end_dt - start_dt).total_seconds()))

@@ -449,6 +449,15 @@ class TestDatetime:
         # Allow clock skew between this ``now`` and the provider's internal ``now``.
         assert (result - now).total_seconds() <= 61
 
+    @pytest.mark.parametrize("method", ["future_datetime", "past_datetime"])
+    @pytest.mark.parametrize("seconds", [0, -1])
+    def test_datetime_nonpositive_seconds_does_not_fall_back_to_days(
+        self, _datetime, method, seconds
+    ):
+        generator = getattr(_datetime, method)
+        with pytest.raises(ValueError, match="at least one second"):
+            generator(days=30, seconds=seconds)
+
     def test_past_datetime_seconds(self, _datetime):
         now = datetime.datetime.now()
         result = _datetime.past_datetime(seconds=120)
