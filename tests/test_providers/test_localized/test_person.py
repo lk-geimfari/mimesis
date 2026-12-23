@@ -219,7 +219,7 @@ class TestPerson:
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
     def test_telephone_ar_ye(self):
-        # Yemen has a closed plan: mobiles are 9 digits starting 7, fixed lines 9 starting 0.
+        # Yemen: mobiles are 9 digits starting 7, fixed lines 9 starting 0.
         person = Person(Locale.AR_YE)
         for _ in range(100):
             digits = re.sub(r"\D", "", person.telephone())
