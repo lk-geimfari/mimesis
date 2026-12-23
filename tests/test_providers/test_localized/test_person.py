@@ -218,6 +218,14 @@ class TestPerson:
             digits = re.sub(r"\D", "", person.telephone())
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
+    def test_telephone_ar_ye(self):
+        # Yemen has a closed numbering plan: mobiles are nine digits starting with 7 and fixed lines are nine digits starting with 0.
+        person = Person(Locale.AR_YE)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            national = digits.removeprefix("967")
+            assert re.fullmatch(r"[07]\d{8}", national), digits
+
     @pytest.mark.parametrize(
         "gender",
         [
