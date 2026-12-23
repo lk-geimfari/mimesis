@@ -314,6 +314,12 @@ class TestDatetime:
         assert (int(year) >= 2017) and (int(year) <= _datetime._CURRENT_YEAR)
         assert int(week) <= 52
 
+    def test_week_date_pads_week(self, _datetime):
+        for _ in range(200):
+            result = _datetime.week_date()
+            parsed = datetime.datetime.strptime(f"{result}-1", "%G-W%V-%u")
+            assert result == parsed.strftime("%G-W%V")
+
     @pytest.mark.parametrize(
         "min_duration, max_duration, duration_unit",
         [
