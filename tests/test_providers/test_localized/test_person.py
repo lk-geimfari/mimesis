@@ -218,6 +218,14 @@ class TestPerson:
             digits = re.sub(r"\D", "", person.telephone())
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
+    def test_telephone_ar_tn(self):
+        # Tunisia has no trunk prefix; national numbers are eight digits, 7x for fixed lines and 2x, 4x, 5x and 9x for mobiles.
+        person = Person(Locale.AR_TN)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            national = digits.removeprefix("216")
+            assert re.fullmatch(r"[24579]\d{7}", national), digits
+
     @pytest.mark.parametrize(
         "gender",
         [
