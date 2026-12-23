@@ -218,6 +218,14 @@ class TestPerson:
             digits = re.sub(r"\D", "", person.telephone())
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
+    def test_telephone_ar_kw(self):
+        # Kuwait has no area code and every national number is eight digits.
+        person = Person(Locale.AR_KW)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            national = digits.removeprefix("965")
+            assert re.fullmatch(r"[2569]\d{7}", national), digits
+
     @pytest.mark.parametrize(
         "gender",
         [
