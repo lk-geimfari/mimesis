@@ -28,6 +28,12 @@ class TestNumbers:
             for key in ("a", "b", "c"):
                 assert numeric.increment(accumulator=key) == i
 
+    def test_named_default_accumulator_does_not_share_implicit_counter(self, numeric):
+        assert numeric.increment() == 1
+        assert numeric.increment(accumulator="default") == 1
+        assert numeric.increment(accumulator=None) == 2
+        assert numeric.increment(accumulator="default") == 2
+
     @pytest.mark.parametrize(
         "start, end",
         [
