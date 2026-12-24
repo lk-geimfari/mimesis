@@ -211,8 +211,9 @@ def truncate(max_length: int, suffix: str = "...") -> Callable[[str], str]:
         >>> field("sentence", key=truncate(20))
         'Ports are created...'
 
-    :param max_length: Maximum length of the result.
-    :param suffix: Suffix to add when truncating.
+    :param max_length: Maximum length of the result, including the suffix.
+    :param suffix: Suffix to add when truncating. It is left out
+        when it does not fit within ``max_length``.
     :return: A closure that truncates a string.
     :raises TypeError: If result is not a string.
     :raises ValueError: If max_length is not positive.
@@ -227,6 +228,8 @@ def truncate(max_length: int, suffix: str = "...") -> Callable[[str], str]:
             )
         if len(result) <= max_length:
             return result
+        if len(suffix) > max_length:
+            return result[:max_length]
         return result[: max_length - len(suffix)] + suffix
 
     return key
