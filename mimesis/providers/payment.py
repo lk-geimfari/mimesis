@@ -61,7 +61,10 @@ class Payment(BaseProvider):
             3EktnHQD7RiAE6uzMj2ZifT9YgRrkSgzQX
         """
         type_ = self.random.choice(["1", "3"])
-        characters = string.ascii_letters + string.digits
+        # Base58 leaves out 0, O, I and l because they look alike.
+        characters = "".join(
+            char for char in string.digits + string.ascii_letters if char not in "0OIl"
+        )
         return type_ + "".join(self.random.choices(characters, k=33))
 
     def ethereum_address(self) -> str:

@@ -20,9 +20,9 @@ class TestPayment:
         assert re.match(patterns.PROVIDER_STR_REGEX, str(payment))
 
     def test_bitcoin(self, payment):
-        result = payment.bitcoin_address()
-        assert result[0] in ["1", "3"]
-        assert len(result) == 34
+        for _ in range(50):
+            result = payment.bitcoin_address()
+            assert re.match(r"^[13][1-9A-HJ-NP-Za-km-z]{33}$", result)
 
     def test_ethereum_address(self, payment):
         pattern = r"^0x([a-zA-Z0-9]{40})$"
