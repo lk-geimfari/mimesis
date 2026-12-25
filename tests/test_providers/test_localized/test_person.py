@@ -212,6 +212,12 @@ class TestPerson:
             f"Default should have separators: {result_default}"
         )
 
+    def test_telephone_ar_sa(self):
+        person = Person(Locale.AR_SA)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            assert re.fullmatch(r"(966|0)(5[034569]|1[1-467])\d{7}", digits)
+
     def test_telephone_ar_ae(self):
         person = Person(Locale.AR_AE)
         for _ in range(100):
