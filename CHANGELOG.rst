@@ -24,6 +24,8 @@ Version 23.0.0
   or degree instead of displaying ``60.000``.
 * Convert timezone-aware timestamps to UTC for RFC 3339 output and keep
   ``past_datetime()`` and ``future_datetime()`` within the requested time window.
+* Use the registration groups of Croatia (``953``) and Syria (``9933``) in
+  ``Code.isbn()``.
 * Use the actual number of days in each month in ``Development.calver()``.
 * Correct localized names, phone number formats and mixed-script typos.
 * Add support for Python 3.15 and for Emscripten in the ``Path`` provider.

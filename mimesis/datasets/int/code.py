@@ -47,7 +47,7 @@ ISBN_GROUPS = {
     "ar-qa": "9927",
     "ar-ps": "9950",
     "ar-sa": "9960",
-    "ar-sy": "9927",
+    "ar-sy": "9933",
     "ar-tn": "9938",
     "ar-ye": "0000",  # Yemen is not a member of ISBN
     "az": "9952",
@@ -67,7 +67,7 @@ ISBN_GROUPS = {
     "fa": "600",
     "fi": "951",
     "fr": "2",
-    "hr": "385",
+    "hr": "953",
     "hu": "615",
     "is": "9935",
     "it": "88",
