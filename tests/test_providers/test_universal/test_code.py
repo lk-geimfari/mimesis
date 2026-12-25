@@ -108,6 +108,20 @@ class TestCode:
             assert result.startswith(f"{group}-")
             assert _has_mod11_check_digit(digits)
 
+    @pytest.mark.parametrize(
+        ("locale", "group"),
+        [
+            (Locale.AR_QA, "9927"),
+            (Locale.AR_SY, "9933"),
+            (Locale.HR, "953"),
+        ],
+    )
+    def test_isbn_registration_group(self, code, locale, group):
+        assert code.isbn(fmt=ISBNFormat.ISBN10, locale=locale).startswith(f"{group}-")
+        assert code.isbn(fmt=ISBNFormat.ISBN13, locale=locale).startswith(
+            f"978-{group}-"
+        )
+
     def test_isbn_non_enum(self, code):
         with pytest.raises(NonEnumerableError):
             code.isbn(fmt="nil")
