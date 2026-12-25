@@ -290,7 +290,7 @@ class Datetime(BaseDataProvider):
         if fmt == TimestampFormat.RFC_3339:
             if stamp.tzinfo is not None:
                 stamp = stamp.astimezone(datetime_timezone.utc)
-            return stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
+            return stamp.replace(tzinfo=None).isoformat(timespec="seconds") + "Z"
         if fmt == TimestampFormat.ISO_8601:
             return stamp.isoformat()
         return int(stamp.timestamp())

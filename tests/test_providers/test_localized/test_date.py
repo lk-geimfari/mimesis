@@ -252,6 +252,8 @@ class TestDatetime:
             ),
             ("UTC", datetime.date(2024, 1, 1), "2024-01-01T00:15:30Z"),
             (None, datetime.date(2024, 1, 1), "2024-01-01T00:15:30Z"),
+            (None, datetime.date(42, 1, 1), "0042-01-01T00:15:30Z"),
+            ("UTC", datetime.date(999, 1, 1), "0999-01-01T00:15:30Z"),
         ],
     )
     def test_rfc3339_timestamp_preserves_instant(
