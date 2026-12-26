@@ -267,6 +267,26 @@ class TestDatetime:
         assert result == expected
 
     @pytest.mark.parametrize(
+        "timezone, day, expected",
+        [
+            (None, datetime.date(2024, 7, 1), 1719792930),
+            ("UTC", datetime.date(2024, 7, 1), 1719792930),
+            ("Asia/Kolkata", datetime.date(2024, 7, 1), 1719773130),
+            (None, datetime.date(1960, 5, 17), -303781470),
+            ("UTC", datetime.date(1960, 5, 17), -303781470),
+        ],
+    )
+    def test_posix_timestamp_is_utc_based(
+        self, _datetime, mocker, timezone, day, expected
+    ):
+        mocker.patch.object(_datetime, "date", return_value=day)
+        mocker.patch.object(_datetime, "time", return_value=datetime.time(0, 15, 30))
+
+        result = _datetime.timestamp(fmt=TimestampFormat.POSIX, timezone=timezone)
+
+        assert result == expected
+
+    @pytest.mark.parametrize(
         "start, end, timezone",
         [
             (2014, 2019, "Europe/Paris"),
