@@ -23,9 +23,19 @@ def test_randints(random, n, a, b):
     assert all(a <= x <= b for x in result)
 
 
-def test_randints_value_error(random):
+def test_randints_includes_both_bounds(random):
+    assert set(random.randints(n=100, a=0, b=1)) == {0, 1}
+
+
+def test_randints_can_generate_odd_64_bit_integers(random):
+    values = random.randints(n=100, a=0, b=2**64 - 1)
+    assert any(value % 2 == 1 for value in values)
+
+
+@pytest.mark.parametrize(("n", "a", "b"), [(0, 1, 2), (1, 2, 1)])
+def test_randints_value_error(random, n, a, b):
     with pytest.raises(ValueError):
-        random.randints(0, 1, 2)
+        random.randints(n, a, b)
 
 
 @pytest.mark.parametrize(

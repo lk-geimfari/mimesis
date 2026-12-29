@@ -33,18 +33,18 @@ class Random(random_module.Random):
     """
 
     def randints(self, n: int = 3, a: int = 1, b: int = 100) -> list[int]:
-        """Generate a list of random integers.
+        """Generate a list of random integers in the inclusive range [a, b].
 
         :param n: Number of elements.
         :param a: Minimum value of range.
         :param b: Maximum value of range.
         :return: List of random integers.
-        :raises ValueError: if n is less than or equal to zero.
+        :raises ValueError: if n is nonpositive or a is greater than b.
         """
         if n <= 0:
             raise ValueError("n must be greater than 0")
 
-        return [int(self.random() * (b - a)) + a for _ in range(n)]
+        return [self.randint(a, b) for _ in range(n)]
 
     def _generate_string(self, str_seq: str, length: int = 10) -> str:
         """Generate random string created from a string sequence.
