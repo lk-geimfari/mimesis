@@ -207,6 +207,20 @@ def test_truncate(value, expected):
     assert key(value) == expected
 
 
+@pytest.mark.parametrize(
+    "max_length, expected",
+    [
+        (1, "H"),
+        (2, "He"),
+        (3, "..."),
+        (4, "H..."),
+    ],
+)
+def test_truncate_never_exceeds_max_length(max_length, expected):
+    key = keys.truncate(max_length)
+    assert key("Hello, World!") == expected
+
+
 def test_truncate_type_error():
     key = keys.truncate(10)
     with pytest.raises(TypeError, match="truncate\\(\\) requires a string"):
