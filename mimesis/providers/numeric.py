@@ -17,8 +17,7 @@ class Numeric(BaseProvider):
 
     def __init__(self, *args: t.Any, **kwargs: t.Any) -> None:
         super().__init__(*args, **kwargs)
-        self.__increment_dict: defaultdict[str, int] = defaultdict(int)
-        self.__default_accumulator_value: t.Final[str] = "default"
+        self.__increment_dict: defaultdict[str | None, int] = defaultdict(int)
 
     class Meta:
         name = "numeric"
@@ -47,11 +46,9 @@ class Numeric(BaseProvider):
         :param accumulator: Accumulator (used for keyed increments).
         :return: Integer.
         """
-        if not accumulator:
-            accumulator = self.__default_accumulator_value
-
-        self.__increment_dict[accumulator] += 1
-        return self.__increment_dict[accumulator]
+        key = accumulator or None
+        self.__increment_dict[key] += 1
+        return self.__increment_dict[key]
 
     def float_number(
         self, start: float = -1000.0, end: float = 1000.0, precision: int = 15
