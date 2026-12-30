@@ -192,6 +192,10 @@ class TestCryptographic:
         assert len(result) == 32
         assert all(c in "0123456789abcdef" for c in result)
 
+    @pytest.mark.parametrize("length", [1, 7, 29, 32, 33])
+    def test_api_key_hex_length(self, crypto, length):
+        assert len(crypto.api_key(length=length)) == length
+
     def test_api_key_invalid_format(self, crypto):
         with pytest.raises(ValueError, match="Unknown format"):
             crypto.api_key(fmt="invalid")

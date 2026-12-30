@@ -151,7 +151,7 @@ class Cryptographic(BaseProvider):
             'pk_dGVzdGluZ3Rlc3Rpbmc'
         """
         if fmt == "hex":
-            key = self.token_hex(length // 2)
+            key = self.token_hex((length + 1) // 2)[:length]
         elif fmt == "base64":
             key = self.token_urlsafe(length)[:length]
         else:
