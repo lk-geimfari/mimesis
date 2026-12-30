@@ -296,7 +296,8 @@ class Datetime(BaseDataProvider):
             return stamp.isoformat()
         if stamp.tzinfo is None:
             stamp = stamp.replace(tzinfo=datetime_timezone.utc)
-        return int(stamp.timestamp())
+        # Truncate before converting to float, including for pre-epoch dates.
+        return int(stamp.replace(microsecond=0).timestamp())
 
     def future_date(self, days: int = 30) -> Date:
         """Generates a random date in the future.
