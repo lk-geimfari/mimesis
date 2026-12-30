@@ -287,6 +287,21 @@ class TestDatetime:
         assert result == expected
 
     @pytest.mark.parametrize(
+        "stamp, expected",
+        [
+            (datetime.datetime(1969, 12, 31, 23, 59, 59, 500000), -1),
+            (datetime.datetime(1970, 1, 1, 0, 0, 0, 500000), 0),
+            (datetime.datetime.max, 253402300799),
+        ],
+    )
+    def test_posix_timestamp_discards_microseconds(
+        self, _datetime, mocker, stamp, expected
+    ):
+        mocker.patch.object(_datetime, "datetime", return_value=stamp)
+
+        assert _datetime.timestamp(fmt=TimestampFormat.POSIX) == expected
+
+    @pytest.mark.parametrize(
         "start, end, timezone",
         [
             (2014, 2019, "Europe/Paris"),
