@@ -267,7 +267,8 @@ class Datetime(BaseDataProvider):
         - TimestampFormat.ISO_8601
 
         RFC 3339 output uses UTC, converting timezone-aware datetimes before
-        appending the ``Z`` suffix.
+        appending the ``Z`` suffix. POSIX timestamps are based on UTC as well, so
+        they don't depend on the timezone of the machine.
 
         Example:
         >>> from mimesis import Datetime
@@ -293,6 +294,8 @@ class Datetime(BaseDataProvider):
             return stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
         if fmt == TimestampFormat.ISO_8601:
             return stamp.isoformat()
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=datetime_timezone.utc)
         return int(stamp.timestamp())
 
     def future_date(self, days: int = 30) -> Date:
