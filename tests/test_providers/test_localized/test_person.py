@@ -218,6 +218,14 @@ class TestPerson:
             digits = re.sub(r"\D", "", person.telephone())
             assert re.fullmatch(r"971(5[0234568]\d{7}|[234679][2-8]\d{6})", digits)
 
+    def test_telephone_ar_ye(self):
+        # Yemen: mobiles are 9 digits starting 7, fixed lines 9 starting 0.
+        person = Person(Locale.AR_YE)
+        for _ in range(100):
+            digits = re.sub(r"\D", "", person.telephone())
+            national = digits.removeprefix("967")
+            assert re.fullmatch(r"[07]\d{8}", national), digits
+
     def test_telephone_ar_qa(self):
         # Qatar has no trunk prefix and every national number is eight digits,
         # with 4 for fixed lines and 3, 5, 6 or 7 for mobiles.
