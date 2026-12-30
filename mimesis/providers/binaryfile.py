@@ -33,60 +33,78 @@ class BinaryFile(BaseProvider):
     def _read_file(
         self,
         *,
-        file_type: AudioFile | CompressedFile | DocumentFile | ImageFile | VideoFile,
+        file_type: AudioFile
+        | CompressedFile
+        | DocumentFile
+        | ImageFile
+        | VideoFile
+        | None,
+        enum: type[AudioFile | CompressedFile | DocumentFile | ImageFile | VideoFile],
     ) -> bytes:
-        file_type = self.validate_enum(file_type, file_type.__class__)
-        file_path = DATADIR / "bin" / f"sample.{file_type}"
+        ext = self.validate_enum(file_type, enum)
+        file_path = DATADIR / "bin" / f"sample.{ext}"
 
         with file_path.open("rb") as file:
             return file.read()
 
-    def video(self, *, file_type: VideoFile = VideoFile.MP4) -> bytes:
+    def video(self, *, file_type: VideoFile | None = VideoFile.MP4) -> bytes:
         """Generates a video file of the given format and returns it as bytes.
 
         .. note:: This method accepts keyword-only arguments.
 
         :param file_type: File extension.
         :return: File as a sequence of bytes.
+        :raises NonEnumerableError: If ``file_type`` is not a valid
+            :class:`~mimesis.enums.VideoFile`.
         """
-        return self._read_file(file_type=file_type)
+        return self._read_file(file_type=file_type, enum=VideoFile)
 
-    def audio(self, *, file_type: AudioFile = AudioFile.MP3) -> bytes:
+    def audio(self, *, file_type: AudioFile | None = AudioFile.MP3) -> bytes:
         """Generates an audio file of the given format and returns it as bytes.
 
         .. note:: This method accepts keyword-only arguments.
 
         :param file_type: File extension.
         :return: File as a sequence of bytes.
+        :raises NonEnumerableError: If ``file_type`` is not a valid
+            :class:`~mimesis.enums.AudioFile`.
         """
-        return self._read_file(file_type=file_type)
+        return self._read_file(file_type=file_type, enum=AudioFile)
 
-    def document(self, *, file_type: DocumentFile = DocumentFile.PDF) -> bytes:
+    def document(self, *, file_type: DocumentFile | None = DocumentFile.PDF) -> bytes:
         """Generates a document of the given format and returns it as bytes.
 
         .. note:: This method accepts keyword-only arguments.
 
         :param file_type: File extension.
         :return: File as a sequence of bytes.
+        :raises NonEnumerableError: If ``file_type`` is not a valid
+            :class:`~mimesis.enums.DocumentFile`.
         """
-        return self._read_file(file_type=file_type)
+        return self._read_file(file_type=file_type, enum=DocumentFile)
 
-    def image(self, *, file_type: ImageFile = ImageFile.PNG) -> bytes:
+    def image(self, *, file_type: ImageFile | None = ImageFile.PNG) -> bytes:
         """Generates an image of the given format and returns it as bytes.
 
         .. note:: This method accepts keyword-only arguments.
 
         :param file_type: File extension.
         :return: File as a sequence of bytes.
+        :raises NonEnumerableError: If ``file_type`` is not a valid
+            :class:`~mimesis.enums.ImageFile`.
         """
-        return self._read_file(file_type=file_type)
+        return self._read_file(file_type=file_type, enum=ImageFile)
 
-    def compressed(self, *, file_type: CompressedFile = CompressedFile.ZIP) -> bytes:
+    def compressed(
+        self, *, file_type: CompressedFile | None = CompressedFile.ZIP
+    ) -> bytes:
         """Generates a compressed file of the given format and returns it as bytes.
 
         .. note:: This method accepts keyword-only arguments.
 
         :param file_type: File extension.
         :return: File as a sequence of bytes.
+        :raises NonEnumerableError: If ``file_type`` is not a valid
+            :class:`~mimesis.enums.CompressedFile`.
         """
-        return self._read_file(file_type=file_type)
+        return self._read_file(file_type=file_type, enum=CompressedFile)
