@@ -49,3 +49,24 @@ def test_factory_with_custom_field_handlers(factory_with_custom_field_handlers):
 
     assert 1 <= guest.age <= 99
     assert guest.full_name in ["john", "alice"]
+
+
+class ParentFactory(factory.Factory):
+    class Meta:
+        model = dict
+
+    class Params:
+        field_handlers: ClassVar = [("tag", lambda rand, **kwargs: "parent")]
+
+    tag = FactoryField("tag")
+
+
+class ChildFactory(ParentFactory):
+    class Params:
+        field_handlers: ClassVar = [("tag", lambda rand, **kwargs: "child")]
+
+
+def test_factories_with_same_handler_names():
+    assert ParentFactory()["tag"] == "parent"
+    assert ChildFactory()["tag"] == "child"
+    assert ParentFactory()["tag"] == "parent"

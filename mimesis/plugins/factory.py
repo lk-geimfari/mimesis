@@ -101,13 +101,11 @@ class FactoryField(declarations.BaseDeclaration):
         if locale is None:
             locale = cls._default_locale
 
-        field_names = "-".join(
-            sorted(
-                dict(field_handlers or []).keys(),
-            )
+        handler_ids = "-".join(
+            f"{name}:{id(handler)}" for name, handler in field_handlers or []
         )
 
-        key = f"{locale}{field_names}"
+        key = f"{locale}{handler_ids}"
 
         if key not in cls._cached_instances:
             field = Field(locale)
