@@ -1,6 +1,7 @@
 """Business data provider."""
 
 from decimal import Decimal
+from math import ceil, floor
 
 from mimesis.datasets import (
     CRYPTOCURRENCY_ISO_CODES,
@@ -85,6 +86,14 @@ class Finance(BaseDataProvider):
         """
         return self.random.choice(CRYPTOCURRENCY_SYMBOLS)
 
+    def _decimal_price(self, minimum: float, maximum: float, precision: int) -> Decimal:
+        factor = Decimal(10) ** precision
+        min_units = ceil(Decimal(str(minimum)) * factor)
+        max_units = floor(Decimal(str(maximum)) * factor)
+        if min_units > max_units:
+            raise ValueError("No price in range at the requested precision")
+        return Decimal(self.random.randint(min_units, max_units)) / factor
+
     def price(
         self,
         minimum: float = 500,
@@ -98,14 +107,11 @@ class Finance(BaseDataProvider):
         :param maximum: Maximum value of price.
         :param precision: Number of decimal places (default 2).
         :param as_decimal: If True, returns Decimal for high-precision.
+        :raises ValueError: If no decimal price fits the range at this precision.
         :return: Price as float or Decimal.
         """
         if as_decimal:
-            factor = Decimal(10) ** precision
-            min_units = int(Decimal(str(minimum)) * factor)
-            max_units = int(Decimal(str(maximum)) * factor)
-            units = self.random.randint(min_units, max_units)
-            return Decimal(units) / factor
+            return self._decimal_price(minimum, maximum, precision)
         return self.random.uniform(minimum, maximum, precision=precision)
 
     def price_in_btc(
@@ -121,14 +127,11 @@ class Finance(BaseDataProvider):
         :param maximum: Maximum value of price.
         :param precision: Number of decimal places (default 8 for satoshi).
         :param as_decimal: If True, returns Decimal for high-precision.
+        :raises ValueError: If no decimal price fits the range at this precision.
         :return: Price in BTC as float or Decimal.
         """
         if as_decimal:
-            factor = Decimal(10) ** precision
-            min_units = int(Decimal(str(minimum)) * factor)
-            max_units = int(Decimal(str(maximum)) * factor)
-            units = self.random.randint(min_units, max_units)
-            return Decimal(units) / factor
+            return self._decimal_price(minimum, maximum, precision)
         return self.random.uniform(minimum, maximum, precision=precision)
 
     def stock_ticker(self) -> str:
