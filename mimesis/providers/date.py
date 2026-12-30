@@ -98,7 +98,7 @@ class Datetime(BaseDataProvider):
         """
         year = self.year(start, end)
         week = self.random.randint(1, 52)
-        return f"{year}-W{week}"
+        return f"{year}-W{week:02d}"
 
     def day_of_week(self, abbr: bool = False) -> str:
         """Generates a random day of the week.
