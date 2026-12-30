@@ -2,6 +2,7 @@ import datetime
 import re
 
 import pytest
+import pytz
 
 from mimesis import Datetime
 from mimesis.datasets import GMT_OFFSETS, TIMEZONES
@@ -208,6 +209,11 @@ class TestDatetime:
         result = _datetime.timezone()
         region = result.split("/")[0]
         assert region in {tz.split("/")[0] for tz in TIMEZONES}
+
+    def test_timezones_are_current(self):
+        # Names that were renamed or merged in the tz database are not common.
+        assert set(TIMEZONES) <= set(pytz.common_timezones)
+        assert sorted(TIMEZONES) == TIMEZONES
 
     @pytest.mark.parametrize(
         "fmt, out_type, kwargs",
