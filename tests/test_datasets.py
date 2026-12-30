@@ -66,3 +66,9 @@ def test_ar_jo_march_and_july_match_ar(key: str, index: int) -> None:
         return json.loads(path.read_text(encoding="utf-8"))["month"][key][index]
 
     assert month("ar-jo") == month("ar")
+
+
+def test_zh_cities_have_no_surrounding_whitespace() -> None:
+    path = DATASETS_DIR / "zh" / "address.json"
+    cities = json.loads(path.read_text(encoding="utf-8"))["city"]
+    assert [city for city in cities if city != city.strip()] == []
