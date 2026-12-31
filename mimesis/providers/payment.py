@@ -149,7 +149,7 @@ class Payment(BaseProvider):
         """
         month = self.random.randint(1, 12)
         year = self.random.randint(minimum, maximum)
-        return f"{month:02d}/{year}"
+        return f"{month:02d}/{year:02d}"
 
     def cvv(self) -> str:
         """Generates a random CVV.
