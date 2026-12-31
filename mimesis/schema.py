@@ -469,7 +469,7 @@ class Schema:
         self.__seed = seed
         self.__counter = 0
         self.iterations = iterations
-        self._transformers: list[SchemaTransformer] = []
+        self._transformers: list[tuple[SchemaTransformer, bool]] = []
         self._custom_context: dict[str, Any] = {}
 
     def _apply_transformers(self, item: JSON, ctx: SchemaContext) -> JSON:
@@ -479,13 +479,10 @@ class Schema:
         :param ctx: The context object.
         :return: Transformed item.
         """
-        for transformer in self._transformers:
-            sig = inspect.signature(transformer)
-            param_count = len(sig.parameters)
-
+        for transformer, accepts_context in self._transformers:
             item = (
                 transformer(item, ctx)  # type: ignore[call-arg]
-                if param_count >= 2
+                if accepts_context
                 else transformer(item)  # type: ignore[call-arg]
             )
 
@@ -498,7 +495,15 @@ class Schema:
             Can accept (item) or (item, context).
         :return: Self for chaining.
         """
-        self._transformers.append(fn)
+        # A keyword-only option does not make a second positional argument valid.
+        signature = inspect.signature(fn)
+        try:
+            signature.bind(None, None)
+        except TypeError:
+            accepts_context = False
+        else:
+            accepts_context = True
+        self._transformers.append((fn, accepts_context))
         return self
 
     def with_context(self, **kwargs: Any) -> Self:

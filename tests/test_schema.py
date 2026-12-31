@@ -607,6 +607,17 @@ def test_schema_map():
         assert item["doubled"] == item["value"] * 2
 
 
+def test_schema_map_keyword_only_options():
+    def scale(item, *, factor=2):
+        return {"value": item["value"] * factor}
+
+    schema = Schema(lambda: {"value": 3}, iterations=2).map(scale)
+    schema.map(lambda item, ctx: {**item, "index": ctx.index})
+    expected = [{"value": 6, "index": 0}, {"value": 6, "index": 1}]
+    assert schema.create() == expected
+    assert list(schema) == expected
+
+
 def test_schema_map_with_context():
     field = Field(Locale.EN, seed=0xFF)
 
