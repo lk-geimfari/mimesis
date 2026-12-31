@@ -105,6 +105,7 @@ Patches and Suggestions
 - `Boulea7 <https://github.com/Boulea7>`_
 - Mradul Singh `(bardrop)`_
 - `hemreduru <https://github.com/hemreduru>`_
+- `mdemrc <https://github.com/mdemrc>`_
 - `Reeju Bhattacherji <https://github.com/Reeju2019>`_
 
 
