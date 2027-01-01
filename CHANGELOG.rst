@@ -28,6 +28,7 @@ Version 23.0.0
 * Correct localized names, phone number formats and mixed-script typos.
 * Add support for Python 3.15 and for Emscripten in the ``Path`` provider.
 * Reduce the size of the source distribution.
+* ``Internet.asn()`` no longer generates 16-bit private-use ASNs.
 
 Version 21.0.0
 --------------

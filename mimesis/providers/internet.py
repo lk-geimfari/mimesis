@@ -247,6 +247,10 @@ class Internet(BaseProvider):
         """
         ranges = (1, 4_199_999_999)
         number = self.random.randint(*ranges)
+        # -- 16-bit private-use ASNs (RFC 6996) lie inside the range above,
+        #    unlike the 32-bit private-use block excluded by the upper bound.
+        while 64_512 <= number <= 65_535:
+            number = self.random.randint(*ranges)
         return f"AS{number}"
 
     def mac_address(self) -> str:
