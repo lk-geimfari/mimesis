@@ -45,6 +45,25 @@ class TestFinance:
         result = finance.currency_iso_code(allow_random=True)
         assert result in CURRENCY_ISO_CODES
 
+    def test_currency_iso_codes_match_iso_4217(self):
+        current = {"MRU", "SLE", "STN", "UYW", "VED", "VES", "XAD", "XCG", "ZWG"}
+        withdrawn = {
+            "ANG",
+            "BGN",
+            "BYR",
+            "CUC",
+            "HRK",
+            "MRO",
+            "SLL",
+            "STD",
+            "VEF",
+            "ZWL",
+        }
+
+        assert len(CURRENCY_ISO_CODES) == len(set(CURRENCY_ISO_CODES))
+        assert current <= set(CURRENCY_ISO_CODES)
+        assert withdrawn.isdisjoint(CURRENCY_ISO_CODES)
+
     def test_cryptocurrency_iso_code(self, _finance):
         result = _finance.cryptocurrency_iso_code()
         assert result in CRYPTOCURRENCY_ISO_CODES

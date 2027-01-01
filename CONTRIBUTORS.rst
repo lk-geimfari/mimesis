@@ -106,6 +106,7 @@ Patches and Suggestions
 - Mradul Singh `(bardrop)`_
 - `hemreduru <https://github.com/hemreduru>`_
 - `Reeju Bhattacherji <https://github.com/Reeju2019>`_
+- `pappper1 <https://github.com/pappper1>`_
 
 
 .. _(lk-geimfari): https://github.com/lk-geimfari
