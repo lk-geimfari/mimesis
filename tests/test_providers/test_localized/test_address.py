@@ -174,6 +174,21 @@ class TestAddress:
         with pytest.raises(NonEnumerableError):
             _address.country_code(code="nil")
 
+    @pytest.mark.parametrize(
+        "code, current, withdrawn",
+        [
+            (CountryCode.A2, {"BQ", "CW", "SX"}, {"AN"}),
+            (CountryCode.A3, {"BES", "CUW", "SXM"}, {"ANT"}),
+            (CountryCode.NUMERIC, {"531", "534", "535", "729"}, {"530", "736"}),
+        ],
+    )
+    def test_country_codes_match_iso_3166(self, code, current, withdrawn):
+        codes = COUNTRY_CODES[code.value]
+
+        assert len(codes) == len(set(codes)) == 249
+        assert current <= set(codes)
+        assert withdrawn.isdisjoint(codes)
+
     def test_city(self, address):
         result = address.city()
         assert result in address._dataset["city"]
