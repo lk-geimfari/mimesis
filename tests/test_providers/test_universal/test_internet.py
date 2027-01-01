@@ -297,6 +297,11 @@ class TestInternet:
         assert result.startswith("AS")
         assert 1 <= int(result[2:]) <= 4_199_999_999
 
+    def test_asn_excludes_private_use(self, net, monkeypatch):
+        draws = iter([64_512, 65_535, 123_456])
+        monkeypatch.setattr(net.random, "randint", lambda a, b: next(draws))
+        assert net.asn() == "AS123456"
+
     @pytest.mark.parametrize(
         "purpose",
         [
